@@ -66,6 +66,22 @@ export default {
     // All non-API requests (homepage, CSS, and JavaScript) come from the
     // Worker Static Assets binding configured in wrangler.jsonc.
     if (!env.ASSETS) return json({ error: "MovieZone static assets are not configured." }, 500);
-    return env.ASSETS.fetch(request);
+    const assetResponse = await env.ASSETS.fetch(request);
+    const assetHeaders = new Headers(assetResponse.headers);
+    const contentType = assetHeaders.get("content-type") || "";
+    const mediaType = contentType.split(";")[0].trim().toLowerCase();
+    const isText = mediaType.startsWith("text/") ||
+      mediaType === "application/javascript" ||
+      mediaType === "application/json" ||
+      mediaType === "application/xml" ||
+      mediaType === "image/svg+xml";
+    if (isText && !/\bcharset\s*=/i.test(contentType)) {
+      assetHeaders.set("content-type", contentType + "; charset=utf-8");
+    }
+    return new Response(assetResponse.body, {
+      status: assetResponse.status,
+      statusText: assetResponse.statusText,
+      headers: assetHeaders,
+    });
   },
 };
