@@ -13,6 +13,6 @@
     "traces": { "enabled": true }
   },
   "secrets": {
-    "required": ["TMDB_API_READ_ACCESS_TOKEN"]
+    "required": ["TMDB_API_KEY"]
   }
 }
