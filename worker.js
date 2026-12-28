@@ -22,27 +22,32 @@ export default {
         return json({ error: "Method not allowed." }, 405, { allow: "GET" });
       }
 
-      if (!env.TMDB_API_KEY) {
+      // TMDB Read Access Tokens must be sent as Bearer credentials.
+      const token = env.TMDB_API_READ_ACCESS_TOKEN;
+      if (!token) {
         return json({
-          error: "MovieZone is not configured yet. Add the TMDB_API_KEY secret to this Cloudflare Worker.",
+          error: "MovieZone is not configured. Add the TMDB_API_READ_ACCESS_TOKEN secret to this Cloudflare Worker.",
         }, 503);
       }
 
       const tmdbPath = url.pathname.slice(API_PREFIX.length);
-      if (!tmdbPath.startsWith("/") || tmdbPath.includes("..")) {
+      if (!tmdbPath.startsWith("/") || tmdbPath.includes("..") || tmdbPath.includes("\\")) {
         return json({ error: "Invalid TMDB API path." }, 400);
       }
 
       const upstream = new URL(TMDB_ORIGIN + tmdbPath);
       for (const [key, value] of url.searchParams) {
+        // Never forward API credentials supplied by a browser.
         if (key.toLowerCase() !== "api_key") upstream.searchParams.append(key, value);
       }
-      upstream.searchParams.set("api_key", env.TMDB_API_KEY);
 
       try {
         const response = await fetch(upstream.toString(), {
           method: "GET",
-          headers: { accept: "application/json" },
+          headers: {
+            accept: "application/json",
+            authorization: `Bearer ${token}`,
+          },
         });
         const body = await response.text();
         return new Response(body, {
