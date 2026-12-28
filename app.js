@@ -1,14 +1,13 @@
 (()=>{'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const API='https://api.themoviedb.org/3',IMG='https://image.tmdb.org/t/p/';
+const IMG='https://image.tmdb.org/t/p/';
 const state={featured:[],active:null,timer:null};
-const key=()=>localStorage.getItem('mz_tmdb_key')||'';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const poster=p=>p?IMG+'w500'+p:'';
 const name=m=>m.title||m.name||'Untitled';
 const year=m=>(m.release_date||m.first_air_date||'').slice(0,4)||'TBA';
 $('#year').textContent=new Date().getFullYear();
-async function api(path){if(!key())throw Error('Add your TMDB API key in Settings (âš™) to load the catalogue.');const r=await fetch(API+path+(path.includes('?')?'&':'?')+'api_key='+encodeURIComponent(key()));if(!r.ok)throw Error(r.status===401?'TMDB rejected this key. Check it in Settings.':'TMDB request failed ('+r.status+'). Please try again.');return r.json();}
+async function api(path){const r=await fetch('/api/tmdb'+path,{headers:{Accept:'application/json'}});if(!r.ok){let message='TMDB request failed ('+r.status+'). Please try again.';try{const body=await r.json();message=body.error||body.status_message||message;}catch{}throw Error(message);}return r.json();}
 function error(id,msg){const e=$('#'+id);if(e)e.innerHTML='<p class="note">'+esc(msg)+'</p>';}
 function card(m,type='movie'){return '<article class="post" role="button" tabindex="0" data-id="'+m.id+'" data-type="'+type+'" aria-label="View '+esc(name(m))+'"><div class="pic">'+(poster(m.poster_path)?'<img loading="lazy" src="'+poster(m.poster_path)+'" alt="'+esc(name(m))+'">':'<i>No poster</i>')+'<div class="facts"><small class="rate">â˜… '+(m.vote_average?Number(m.vote_average).toFixed(1):'â€”')+'</small><small>'+year(m)+'</small></div></div><b>'+esc(name(m))+'</b></article>';}
 function grid(id,items,type='movie'){const e=$('#'+id);if(e)e.innerHTML=items?.length?items.map(m=>card(m,type)).join(''):'<p class="note">No titles found.</p>';}
@@ -30,9 +29,7 @@ $('#q').addEventListener('input',e=>{clearTimeout(state.timer);const q=e.target.
 $('#movieSort').onchange=e=>sort(e.target.value);
 $('#heroDetails').onclick=()=>state.active&&details(state.active.id,'movie');
 $('#heroSave').onclick=()=>state.active&&save(state.active,'movie');
-$('#settingsBtn').onclick=()=>{$('#apiKey').value=key();$('#settingsModal').showModal();};
-$('#saveKey').onclick=()=>{const v=$('#apiKey').value.trim();if(!v)return alert('Paste your TMDB API key first.');localStorage.setItem('mz_tmdb_key',v);$('#settingsModal').close();load();};
-$('#clearKey').onclick=()=>{localStorage.removeItem('mz_tmdb_key');$('#apiKey').value='';alert('API key removed from this browser.');};
+$('#settingsBtn').onclick=()=>$('#settingsModal').showModal();
 $('#closeSettings').onclick=()=>$('#settingsModal').close();$('#closeDetail').onclick=()=>$('#detailModal').close();$('#closePlayer').onclick=()=>{$('#trailerFrame').src='';$('#playerModal').close();};$('#playerModal').addEventListener('close',()=>$('#trailerFrame').src='');
-renderSaved();if(key())load();
+renderSaved();load();
 })();
