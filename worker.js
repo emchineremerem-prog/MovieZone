@@ -16,16 +16,12 @@ function json(data, status = 200, headers = {}) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-
     if (url.pathname === API_PREFIX || url.pathname.startsWith(API_PREFIX + "/")) {
-      if (request.method !== "GET") {
-        return json({ error: "Method not allowed." }, 405, { allow: "GET" });
-      }
+      if (request.method !== "GET") return json({ error: "Method not allowed." }, 405, { allow: "GET" });
 
-      const token = env.TMDB_API_KEY;
-      if (!token) {
-        return json({ error: "MovieZone is not configured. Add the TMDB_API_KEY secret to the Cloudflare Worker." }, 503);
-      }
+      // Prefer the read-access-token secret; retain the existing private secret as a safe fallback.
+      const token = env.TMDB_API_READ_ACCESS_TOKEN || env.TMDB_API_KEY;
+      if (!token) return json({ error: "MovieZone is not configured. Add the TMDB_API_READ_ACCESS_TOKEN secret to the Cloudflare Worker." }, 503);
 
       const tmdbPath = url.pathname.slice(API_PREFIX.length);
       if (!tmdbPath.startsWith("/") || tmdbPath.includes("..") || tmdbPath.includes("\\")) {
@@ -40,10 +36,7 @@ export default {
       try {
         const response = await fetch(upstream.toString(), {
           method: "GET",
-          headers: {
-            accept: "application/json",
-            authorization: `Bearer ${token}`,
-          },
+          headers: { accept: "application/json", authorization: `Bearer ${token}` },
         });
         const body = await response.text();
         return new Response(body, {
@@ -58,7 +51,6 @@ export default {
         return json({ error: "MovieZone could not reach TMDB. Please try again." }, 502);
       }
     }
-
     return env.ASSETS.fetch(request);
   },
 };
