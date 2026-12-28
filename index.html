@@ -14,9 +14,17 @@
   <nav aria-label="Main navigation">
     <a href="#home" aria-current="page">Home</a><a href="#movies">Movies</a><a href="#series">Series</a><a href="#genres">Genres</a><a href="#my-list">My List</a><a href="#features">Features</a>
   </nav>
-  <button class="top-search" id="focusSearch" aria-label="Search">⌕</button>
-  <button class="ghost" id="notificationShortcut" aria-label="Enable notifications" title="Notifications">♧</button>
-  <button class="ghost" id="settingsBtn" aria-label="Settings" title="MovieZone settings">⚙</button>
+  <div class="top-tools">
+    <label class="header-search" aria-label="Search movies and series">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+      <input id="headerSearch" type="search" placeholder="Search" autocomplete="off" aria-label="Search">
+    </label>
+    <label class="language-wrap" aria-label="Select language">
+      <select id="languageSelect">
+        <option value="en-US">English</option><option value="es-ES">Español</option><option value="fr-FR">Français</option><option value="de-DE">Deutsch</option><option value="pt-BR">Português</option><option value="it-IT">Italiano</option><option value="ja-JP">日本語</option><option value="ko-KR">한국어</option><option value="zh-CN">中文</option><option value="ar-SA">العربية</option><option value="hi-IN">हिन्दी</option><option value="yo-NG">Yorùbá</option>
+      </select>
+    </label>
+  </div>
 </header>
 
 <main id="home">
