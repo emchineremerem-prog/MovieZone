@@ -16,15 +16,21 @@ function json(data, status = 200, headers = {}) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === API_PREFIX || url.pathname.startsWith(API_PREFIX + "/")) {
-      if (request.method !== "GET") return json({ error: "Method not allowed." }, 405, { allow: "GET" });
 
-      // Prefer the read-access-token secret; retain the existing private secret as a safe fallback.
-      const token = env.TMDB_API_READ_ACCESS_TOKEN || env.TMDB_API_KEY;
-      if (!token) return json({ error: "MovieZone is not configured. Add the TMDB_API_READ_ACCESS_TOKEN secret to the Cloudflare Worker." }, 503);
+    if (url.pathname === API_PREFIX || url.pathname.startsWith(API_PREFIX + "/")) {
+      if (request.method !== "GET") {
+        return json({ error: "Method not allowed." }, 405, { allow: "GET" });
+      }
+
+      // Use the secret already configured on this Worker. Prefer a TMDB v4
+      // read token; also support a v3 API key without exposing either to visitors.
+      const credential = env.TMDB_API_READ_ACCESS_TOKEN || env.TMDB_API_KEY;
+      if (!credential) {
+        return json({ error: "MovieZone's TMDB connection is not configured." }, 503);
+      }
 
       const tmdbPath = url.pathname.slice(API_PREFIX.length);
-      if (!tmdbPath.startsWith("/") || tmdbPath.includes("..") || tmdbPath.includes("\\")) {
+      if (!tmdbPath.startsWith("/") || tmdbPath.includes("..") || tmdbPath.includes("\\\\")) {
         return json({ error: "Invalid TMDB API path." }, 400);
       }
 
@@ -33,11 +39,16 @@ export default {
         if (key.toLowerCase() !== "api_key") upstream.searchParams.append(key, value);
       }
 
+      const isV4ReadToken = credential.split(".").length === 3;
+      const headers = { accept: "application/json" };
+      if (isV4ReadToken) {
+        headers.authorization = `Bearer ${credential}`;
+      } else {
+        upstream.searchParams.set("api_key", credential);
+      }
+
       try {
-        const response = await fetch(upstream.toString(), {
-          method: "GET",
-          headers: { accept: "application/json", authorization: `Bearer ${token}` },
-        });
+        const response = await fetch(upstream.toString(), { method: "GET", headers });
         const body = await response.text();
         return new Response(body, {
           status: response.status,
@@ -51,6 +62,10 @@ export default {
         return json({ error: "MovieZone could not reach TMDB. Please try again." }, 502);
       }
     }
+
+    // All non-API requests (homepage, CSS, and JavaScript) come from the
+    // Worker Static Assets binding configured in wrangler.jsonc.
+    if (!env.ASSETS) return json({ error: "MovieZone static assets are not configured." }, 500);
     return env.ASSETS.fetch(request);
   },
 };
