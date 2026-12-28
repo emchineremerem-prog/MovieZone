@@ -22,12 +22,9 @@ export default {
         return json({ error: "Method not allowed." }, 405, { allow: "GET" });
       }
 
-      // TMDB Read Access Tokens must be sent as Bearer credentials.
-      const token = env.TMDB_API_READ_ACCESS_TOKEN;
+      const token = env.TMDB_API_KEY;
       if (!token) {
-        return json({
-          error: "MovieZone is not configured. Add the TMDB_API_READ_ACCESS_TOKEN secret to this Cloudflare Worker.",
-        }, 503);
+        return json({ error: "MovieZone is not configured. Add the TMDB_API_KEY secret to the Cloudflare Worker." }, 503);
       }
 
       const tmdbPath = url.pathname.slice(API_PREFIX.length);
@@ -37,7 +34,6 @@ export default {
 
       const upstream = new URL(TMDB_ORIGIN + tmdbPath);
       for (const [key, value] of url.searchParams) {
-        // Never forward API credentials supplied by a browser.
         if (key.toLowerCase() !== "api_key") upstream.searchParams.append(key, value);
       }
 
