@@ -124,7 +124,8 @@ $('#heroTrailer').onclick=async()=>{
   if(t)play(name(m),t.key);else alert('No trailer is available for this title.');
  }catch(e){alert(e.message);}
 };
-$('#heroWatchNow').onclick=()=>state.active&&details(state.active.id,'movie',true);\n$('#heroSave').onclick=()=>state.active&&save(state.active,'movie');
+$('#heroWatchNow').onclick=()=>state.active&&details(state.active.id,'movie',true);
+$('#heroSave').onclick=()=>state.active&&save(state.active,'movie');
 
 $('#closeSettings').onclick=()=>$('#settingsModal').close();$('#closeDetail').onclick=()=>$('#detailModal').close();$('#closePlayer').onclick=()=>{$('#trailerFrame').src='';$('#playerModal').close();};$('#playerModal').addEventListener('close',()=>$('#trailerFrame').src='');
 renderSaved();renderHistory();load();
