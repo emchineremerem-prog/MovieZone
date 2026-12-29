@@ -77,43 +77,26 @@ async function details(id,type){
   const tv=type==='tv', endpoint=tv?'tv':'movie';
   const m=await api('/'+endpoint+'/'+id+'?language='+encodeURIComponent(lang())+'&append_to_response=videos,credits');
   addHistory(m,type);
-  const n=name(m), videos=m.videos?.results||[];
-  const tr=videos.find(x=>x.site==='YouTube'&&x.type==='Trailer'&&x.official)||videos.find(x=>x.site==='YouTube'&&x.type==='Trailer')||videos.find(x=>x.site==='YouTube');
-  const cast=(m.credits?.cast||[]).slice(0,18);
-  const seasons=(m.seasons||[]).filter(s=>s.season_number>=0);
+  const n=name(m), videos=m.videos?.results||[], tr=videos.find(x=>x.site==='YouTube'&&x.type==='Trailer'&&x.official)||videos.find(x=>x.site==='YouTube'&&x.type==='Trailer')||videos.find(x=>x.site==='YouTube');
+  const cast=(m.credits?.cast||[]).slice(0,18), seasons=(m.seasons||[]).filter(s=>s.season_number>=0);
   const backdrop=m.backdrop_path?IMG+'original'+m.backdrop_path:(m.poster_path?poster(m.poster_path):'');
+  const initialSeason=seasons.find(s=>s.season_number===1)||seasons.find(s=>s.episode_count>0)||seasons[0];
   $('#detailBarTitle').textContent=n;
-  $('#detailBody').innerHTML=
-   '<section class="detail-hero" style="--detail-backdrop:url(&quot;'+esc(backdrop)+'&quot;)">'+
-    '<div class="detail-shade"></div><div class="detail-copy">'+
-     '<div class="detail-kicker">'+(tv?'SERIES':'MOVIE')+' · MOVIEZONE</div>'+
-     '<h1>'+esc(n)+'</h1><div class="facts"><small>★ '+(m.vote_average?Number(m.vote_average).toFixed(1):'—')+'</small><small>'+year(m)+'</small><small>'+(tv?(m.number_of_seasons||seasons.length)+' seasons':'Movie')+'</small><small>'+(m.runtime?m.runtime+' min':(m.episode_run_time?.[0]?m.episode_run_time[0]+' min':''))+'</small></div>'+
-     '<p class="detail-overview">'+esc(m.overview||'No synopsis available.')+'</p><p class="detail-genres">'+esc((m.genres||[]).map(g=>g.name).join(' · '))+'</p>'+
-     '<div class="act"><button class="btn" id="detailSave">＋ My List</button>'+(tr?'<button class="ghost detail-trailer" id="playTrailer">▶ Watch trailer</button>':'<span class="note">No official trailer available.</span>')+'</div>'+
-    '</div></section>'+
-    (cast.length?'<section class="detail-section"><h2>Cast</h2><div class="cast-rail">'+cast.map(x=>'<article class="cast-card">'+(x.profile_path?'<img loading="lazy" src="'+IMG+'w185'+esc(x.profile_path)+'" alt="'+esc(x.name)+'">':'<div class="cast-placeholder">✦</div>')+'<b>'+esc(x.name)+'</b><small>'+esc(x.character||'Cast')+'</small></article>').join('')+'</div></section>':'')+
-    (tv?'<section class="detail-section episode-section"><div class="episode-heading"><h2>Episodes</h2><select id="seasonPicker" aria-label="Choose season">'+seasons.map(s=>'<option value="'+s.season_number+'">Season '+s.season_number+'</option>').join('')+'</select></div><input id="episodeSearch" class="episode-search" type="search" placeholder="Search episodes…" aria-label="Search episodes"><div id="episodeList" class="episode-list"><p class="note">Choose a season to load episodes.</p></div></section>':'')+
-    '<div class="detail-attribution">Movie information and images provided by TMDB. MovieZone plays official trailers only.</div>';
-  $('#detailSave').onclick=()=>save(m,type);
-  if(tr)$('#playTrailer').onclick=()=>play(n,tr.key);
-  $('#detailModal').showModal();
-  if(tv&&seasons.length){
-   const picker=$('#seasonPicker'), searchBox=$('#episodeSearch');
-   async function loadSeason(){
-    const season=picker.value;
-    $('#episodeList').innerHTML='<p class="note">Loading episodes…</p>';
-    try{
-     const data=await api('/tv/'+id+'/season/'+season+'?language='+encodeURIComponent(lang()));
-     const episodes=data.episodes||[];
-     function renderEpisodes(q=''){
-      const filtered=episodes.filter(ep=>(ep.name+' '+ep.episode_number+' '+(ep.overview||'')).toLowerCase().includes(q.toLowerCase()));
-      $('#episodeList').innerHTML=filtered.length?filtered.map(ep=>'<article class="episode-card">'+(ep.still_path?'<img loading="lazy" src="'+IMG+'w300'+esc(ep.still_path)+'" alt="">':'<div class="episode-placeholder">EP '+ep.episode_number+'</div>')+'<div><b>'+ep.episode_number+'. '+esc(ep.name)+'</b><small>'+(ep.runtime?ep.runtime+' min':'')+(ep.air_date?' · '+esc(ep.air_date):'')+'</small><p>'+esc(ep.overview||'Episode description unavailable.')+'</p></div></article>').join(''):'<p class="note">No matching episodes found.</p>';
-     }
-     renderEpisodes(searchBox.value);
-     searchBox.oninput=()=>renderEpisodes(searchBox.value);
-    }catch(err){$('#episodeList').innerHTML='<p class="note">'+esc(err.message)+'</p>';}
-   }
-   picker.onchange=loadSeason;loadSeason();
+  const streamControls=tv
+   ? '<section class="detail-section stream-section"><h2>Watch episodes</h2><div class="stream-selectors"><label>Season<select id="seasonPicker" aria-label="Choose season">'+seasons.map(s=>'<option value="'+s.season_number+'" '+(initialSeason&&s.season_number===initialSeason.season_number?'selected':'')+'>Season '+s.season_number+'</option>').join('')+'</select></label><label>Episode<select id="episodePicker" aria-label="Choose episode" disabled><option>Loading episodes…</option></select></label></div><div class="stream-status" id="streamStatus" role="status">Choose an episode to start playback.</div><div class="stream-frame"><div class="stream-loading" id="streamLoading" hidden>Loading player…</div><iframe id="streamFrame" title="'+esc(n)+' episode player" allowfullscreen allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="origin"></iframe></div></section>'
+   : '<section class="detail-section stream-section"><h2>Watch movie</h2><button class="btn" id="playMovie">▶ Play movie</button><div class="stream-status" id="streamStatus" role="status">Ready to load the movie player.</div><div class="stream-frame"><div class="stream-loading" id="streamLoading" hidden>Loading player…</div><iframe id="streamFrame" title="'+esc(n)+' player" allowfullscreen allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="origin"></iframe></div></section>';
+  $('#detailBody').innerHTML='<section class="detail-hero" style="--detail-backdrop:url(&quot;'+esc(backdrop)+'&quot;)"><div class="detail-shade"></div><div class="detail-copy"><div class="detail-kicker">'+(tv?'SERIES':'MOVIE')+' · MOVIEZONE</div><h1>'+esc(n)+'</h1><div class="facts"><small>★ '+(m.vote_average?Number(m.vote_average).toFixed(1):'—')+'</small><small>'+year(m)+'</small><small>'+(tv?(m.number_of_seasons||seasons.length)+' seasons':'Movie')+'</small><small>'+(m.runtime?m.runtime+' min':(m.episode_run_time?.[0]?m.episode_run_time[0]+' min':''))+'</small></div><p class="detail-overview">'+esc(m.overview||'No synopsis available.')+'</p><p class="detail-genres">'+esc((m.genres||[]).map(g=>g.name).join(' · '))+'</p><div class="act"><button class="btn" id="detailSave">＋ My List</button>'+(tr?'<button class="ghost detail-trailer" id="playTrailer">▶ Watch trailer</button>':'<span class="note">No official trailer available.</span>')+'</div></div></section>'+streamControls+(cast.length?'<section class="detail-section"><h2>Cast</h2><div class="cast-rail">'+cast.map(x=>'<article class="cast-card">'+(x.profile_path?'<img loading="lazy" src="'+IMG+'w185'+esc(x.profile_path)+'" alt="'+esc(x.name)+'">':'<div class="cast-placeholder">✦</div>')+'<b>'+esc(x.name)+'</b><small>'+esc(x.character||'Cast')+'</small></article>').join('')+'</div></section>':'')+(tv&&!seasons.length?'<p class="note">Season information is unavailable for this series.</p>':'')+'<div class="detail-attribution">Movie information and images provided by TMDB. Playback is provided by the GetAnimate embed service.</div>';
+  $('#detailSave').onclick=()=>save(m,type);if(tr)$('#playTrailer').onclick=()=>play(n,tr.key);$('#detailModal').showModal();
+  const frame=$('#streamFrame'), loading=$('#streamLoading'), status=$('#streamStatus');let loadTimer=null;
+  function setStream(url,label){if(!url){status.textContent='This title or episode is unavailable for playback.';return;}clearTimeout(loadTimer);loading.hidden=false;status.textContent='Loading '+label+'…';frame.src=url;loadTimer=setTimeout(()=>{if(!loading.hidden){loading.hidden=true;status.textContent='The player is taking too long to respond. The embed may be unavailable; please try again later.';}},20000);}
+  frame.addEventListener('load',()=>{clearTimeout(loadTimer);loading.hidden=true;status.textContent='Player loaded. If playback does not begin, this title may not be available from the provider.';});
+  frame.addEventListener('error',()=>{clearTimeout(loadTimer);loading.hidden=true;status.textContent='Unable to load this player. Please try another title or episode.';});
+  if(!tv){$('#playMovie').onclick=()=>setStream('https://embed.getanimate.tech/embed/movie/'+encodeURIComponent(String(m.id)),n);}
+  else if(seasons.length&&initialSeason){
+   const seasonPicker=$('#seasonPicker'), episodePicker=$('#episodePicker');let episodes=[];
+   async function loadSeason(){const season=seasonPicker.value;episodePicker.disabled=true;episodePicker.innerHTML='<option value="">Loading episodes…</option>';status.textContent='Loading season '+season+'…';try{const data=await api('/tv/'+encodeURIComponent(String(m.id))+'/season/'+encodeURIComponent(String(season))+'?language='+encodeURIComponent(lang()));episodes=(data.episodes||[]).filter(ep=>Number.isInteger(Number(ep.episode_number))&&Number(ep.episode_number)>0);if(!episodes.length){episodePicker.innerHTML='<option value="">No episodes available</option>';status.textContent='No episodes are listed for this season.';return;}episodePicker.innerHTML=episodes.map(ep=>'<option value="'+ep.episode_number+'">'+ep.episode_number+'. '+esc(ep.name||('Episode '+ep.episode_number))+'</option>').join('');episodePicker.disabled=false;updateEpisode();}catch(err){episodePicker.innerHTML='<option value="">Episodes unavailable</option>';status.textContent='Could not load episodes: '+err.message;}}
+   function updateEpisode(){const episode=episodePicker.value,season=seasonPicker.value;if(!episode)return;const ep=episodes.find(x=>String(x.episode_number)===String(episode));const label='Season '+season+', Episode '+episode+(ep?.name?' — '+ep.name:'');setStream('https://embed.getanimate.tech/embed/tv/'+encodeURIComponent(String(m.id))+'/'+encodeURIComponent(String(season))+'/'+encodeURIComponent(String(episode)),label);}
+   seasonPicker.onchange=loadSeason;episodePicker.onchange=updateEpisode;loadSeason();
   }
  }catch(e){alert(e.message);}
 }
