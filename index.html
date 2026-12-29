@@ -28,6 +28,14 @@
 </header>
 
 <main id="home">
+  <section class="page search-section" id="movies">
+    <h1>Find your next movie</h1>
+    <label class="note" for="q">Search titles</label>
+    <input id="q" type="search" placeholder="Search movies, series and people…" autocomplete="off">
+    <div class="pick"><select id="movieSort" aria-label="Sort movies"><option value="popular">Popular</option><option value="top_rated">Top rated</option><option value="now_playing">Now playing</option><option value="upcoming">Coming soon</option></select></div>
+    <div class="grid" id="movieGrid"><p class="note">Loading the movie catalogue…</p></div>
+  </section>
+
   <section class="hero" aria-label="Featured title">
     <div class="shots" id="heroShots"><div class="shot on" id="heroShot"></div></div>
     <div class="copy">
@@ -62,13 +70,7 @@
     </section>
   </section>
 
-  <section class="page" id="movies">
-    <h1>Find your next movie</h1>
-    <label class="note" for="q">Search titles</label>
-    <input id="q" type="search" placeholder="Search movies, series and people…" autocomplete="off">
-    <div class="pick"><select id="movieSort" aria-label="Sort movies"><option value="popular">Popular</option><option value="top_rated">Top rated</option><option value="now_playing">Now playing</option><option value="upcoming">Coming soon</option></select></div>
-    <div class="grid" id="movieGrid"><p class="note">Loading the movie catalogue…</p></div>
-  </section>
+
 
   <section class="page" id="series">
     <h1>Series to get into</h1>
