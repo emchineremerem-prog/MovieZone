@@ -1,3 +1,34 @@
+# Worker runtime and Wrangler configuration must never be published as static assets
 worker.js
 wrangler.jsonc
 .assetsignore
+
+# Repository and tooling metadata
+.git/
+.github/
+.wrangler/
+node_modules/
+
+# Local environment files and credentials
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+.npmrc
+.netrc
+**/.env
+**/.env.*
+**/.dev.vars
+**/.dev.vars.*
+**/.npmrc
+**/.netrc
+
+# Private keys, certificates, and secret material
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.secret
+secrets/
+**/secrets/
