@@ -320,7 +320,7 @@ body { background:linear-gradient(180deg,#0a1a30 0%,#071426 46%,#061120 100%); }
 .top { position:fixed; inset:0 0 auto; z-index:30; display:flex; gap:18px; padding:18px var(--side); background:linear-gradient(180deg,rgba(5,15,29,.96),rgba(5,15,29,.72)); backdrop-filter:blur(18px); }
 .top nav { display:none; }
 .brand-word { color:#fff; font-size:25px; letter-spacing:-1.2px; font-weight:800; }
-.brand-word span { color:#91bfff; }
+.brand-word span { color:#d7ff64; }
 .top-tools { margin-left:auto; display:flex; align-items:center; gap:10px; min-width:0; }
 .header-search,.language-wrap { height:42px; border:1px solid rgba(204,221,245,.2); border-radius:14px; background:rgba(20,39,62,.88); }
 .header-search { width:clamp(150px,26vw,310px); padding:0 13px; gap:9px; }
