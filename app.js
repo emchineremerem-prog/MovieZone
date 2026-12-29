@@ -14,14 +14,14 @@ function card(m,type='movie'){return '<article class="post" role="button" tabind
 function grid(id,items,type='movie'){const e=$('#'+id);if(e)e.innerHTML=items?.length?items.map(m=>card(m,type)).join(''):'<p class="note">No titles found.</p>';}
 function rail(id,items,type='movie'){grid(id,items,type);}
 function saved(){try{return JSON.parse(localStorage.getItem('mz_watchlist')||'[]')}catch{return [];}}
-function renderSaved(){grid('watchlist',saved());$('#watchlist .post').forEach((e,i)=>e.dataset.type=saved()[i]?.media_type||'movie');}
+function renderSaved(){grid('watchlist',saved());$$('#watchlist .post').forEach((e,i)=>e.dataset.type=saved()[i]?.media_type||'movie');}
 function historyItems(){try{return JSON.parse(localStorage.getItem('mz_history')||'[]')}catch{return [];}}
 function renderHistory(){
  const items=historyItems();
  const markup=items.slice(0,12).map(m=>'<div class="recent-item">'+card(m,m.media_type||'movie')+'<button class="recent-add" type="button" data-recent-add="'+m.id+'" data-type="'+(m.media_type||'movie')+'" aria-label="Add '+esc(name(m))+' to My List">＋</button></div>').join('');
  $('#recentlyViewedRail').innerHTML=markup||'<p class="note">Movies you open will appear here.</p>';
  grid('historyGrid',items);
- $('#historyGrid .post').forEach((e,i)=>e.dataset.type=items[i]?.media_type||'movie');
+ $$('#historyGrid .post').forEach((e,i)=>e.dataset.type=items[i]?.media_type||'movie');
 }
 function addHistory(m,type){
  const items=historyItems().filter(x=>!(String(x.id)===String(m.id)&&(x.media_type||'movie')===type));
@@ -35,7 +35,7 @@ function showHero(i){
  $('#heroShot').style.backgroundImage=m.backdrop_path?'url("'+IMG+'original'+m.backdrop_path+'")':'linear-gradient(120deg,#101d32,#243a58)';
  $('#heroTitle').textContent=name(m);$('#heroOverview').textContent=m.overview||'Discover this title on MovieZone.';
  $('#heroFacts').innerHTML='<small>★ '+(m.vote_average?Number(m.vote_average).toFixed(1):'—')+'</small><small>'+year(m)+'</small>';
- $('#heroThumbnails button').forEach((b,index)=>b.setAttribute('aria-current',index===i?'true':'false'));
+ $$('#heroThumbnails button').forEach((b,index)=>b.setAttribute('aria-current',index===i?'true':'false'));
  $('#heroSave').textContent=saved().some(x=>x.id===m.id)?'✓ In My List':'＋ Add to List';
 }
 async function load(){try{const [t,p,s,r]=await Promise.all([api('/trending/movie/week?language='+encodeURIComponent(lang())+''),api('/movie/popular?language='+encodeURIComponent(lang())+'&page=1'),api('/tv/popular?language='+encodeURIComponent(lang())+'&page=1'),api('/movie/top_rated?language='+encodeURIComponent(lang())+'&page=1')]);state.featured=(t.results||[]).slice(0,5);
