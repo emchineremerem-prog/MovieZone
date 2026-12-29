@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#081426">
 <meta name="description" content="MovieZone — discover trending movies, popular series, trailers and your next favourite watch.">
 <title>MovieZone — Discover your next favourite</title>
 
@@ -10,9 +10,9 @@
 </head>
 <body>
 <header class="top" id="topbar">
-  <a class="logo" href="#home" aria-label="MovieZone home"><strong style="font-size:25px;letter-spacing:-1.5px">MOVIE<span style="color:#d4ff65">ZONE</span></strong></a>
+  <a class="logo" href="#home" aria-label="MovieZone home"><strong class="brand-word">Movie<span>Zone</span></strong></a>
   <nav aria-label="Main navigation">
-    <a href="#home" aria-current="page">Home</a><a href="#movies">Movies</a><a href="#series">Series</a><a href="#genres">Genres</a><a href="#my-list">My List</a><a href="#features">Features</a>
+
   </nav>
   <div class="top-tools">
     <label class="header-search" aria-label="Search movies and series">
@@ -28,27 +28,24 @@
 </header>
 
 <main id="home">
-  <section class="page search-section" id="movies">
-    <h1>Find your next movie</h1>
-    <label class="note" for="q">Search titles</label>
-    <input id="q" type="search" placeholder="Search movies, series and people…" autocomplete="off">
-    <div class="pick"><select id="movieSort" aria-label="Sort movies"><option value="popular">Popular</option><option value="top_rated">Top rated</option><option value="now_playing">Now playing</option><option value="upcoming">Coming soon</option></select></div>
-    <div class="grid" id="movieGrid"><p class="note">Loading the movie catalogue…</p></div>
-  </section>
-
   <section class="hero" aria-label="Featured title">
     <div class="shots" id="heroShots"><div class="shot on" id="heroShot"></div></div>
     <div class="copy">
-      <div class="mark"><span class="soon">MOVIEZONE ORIGINAL DISCOVERY</span></div>
+      <div class="mark"><span class="soon">FEATURED <i>•</i> MOVIE</span></div>
       <h1 class="name" id="heroTitle">Stories worth staying in for.</h1>
+      <div class="facts" id="heroFacts"><small>Discover • Watch trailers • Save favourites</small></div>
       <p id="heroOverview">Discover trending movies, acclaimed series and trailers from around the world.</p>
       <div class="act">
-        <button class="btn" id="heroDetails">▶ Explore title</button>
-        <button class="ghost" id="heroSave">＋ My List</button>
+        <button class="btn" id="heroTrailer">▶ Watch trailer</button>
+        <button class="ghost" id="heroSave">＋ Add to List</button>
       </div>
-      <div class="facts" id="heroFacts"><small>Discover • Watch trailers • Save favourites</small></div>
-      <div class="dots" id="heroDots" aria-label="Featured titles"></div>
+      <div class="hero-thumbnails" id="heroThumbnails" aria-label="Choose featured movie"></div>
     </div>
+  </section>
+
+  <section class="row recently-row" id="recentlyViewedRow">
+    <div class="head"><h2>Recently viewed</h2><a href="#history">View history</a></div>
+    <div class="rail" id="recentlyViewedRail"><p class="note">Movies you open will appear here.</p></div>
   </section>
 
   <section class="shelves">
@@ -72,6 +69,13 @@
 
 
 
+  <section class="page search-section" id="movies">
+    <h1>Movies</h1>
+    <p class="note">Browse popular titles or search from the top bar.</p>
+    <div class="pick"><select id="movieSort" aria-label="Sort movies"><option value="popular">Popular</option><option value="top_rated">Top rated</option><option value="now_playing">Now playing</option><option value="upcoming">Coming soon</option></select></div>
+    <div class="grid" id="movieGrid"><p class="note">Loading the movie catalogue…</p></div>
+  </section>
+
   <section class="page" id="series">
     <h1>Series to get into</h1>
     <div class="grid" id="seriesGrid"><p class="note">Popular series will appear here.</p></div>
@@ -91,7 +95,9 @@
     <div class="grid" id="watchlist"></div>
   </section>
 
-  <section class="page feature-section" id="features">
+  <section class="page" id="history"><h1>History</h1><p class="note">Titles you recently opened appear here.</p><div class="grid" id="historyGrid"></div></section>
+
+  <section class="page feature-section" id="features" hidden>
     <div class="feature-intro">
       <span class="soon">MADE FOR MOVIE FANS</span>
       <h1>Everything you need to find your next favourite.</h1>
@@ -118,8 +124,13 @@
   <small>© <span id="year"></span> MovieZone</small>
 </footer>
 
-<nav class="tabs" aria-label="Mobile navigation">
-  <a href="#home" aria-current="page">⌂<span>Home</span></a><a href="#movies">▣<span>Movies</span></a><a href="#series">▤<span>Series</span></a><a href="#my-list">♡<span>My List</span></a>
+<nav class="tabs" aria-label="Main navigation">
+  <a href="#home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
+  <a href="#movies"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 3v18M16 3v18M3 9h5m8 0h5M3 15h5m8 0h5"/></svg><span>Movies</span></a>
+  <a href="#series"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m10 8 6 4-6 4z"/></svg><span>Series</span></a>
+  <a href="#genres"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 10-9 10L3 12z"/><circle cx="12" cy="12" r="2"/></svg><span>Genres</span></a>
+  <a href="#my-list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.7c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.7 4.7 0 0 1 12 6.1a4.7 4.7 0 0 1 8.8 2.6Z"/></svg><span>My List</span></a>
+  <a href="#history"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>History</span></a>
 </nav>
 
 <dialog class="player" id="playerModal">
