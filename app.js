@@ -42,7 +42,7 @@ function showHero(i){
 async function load(){
  const language=encodeURIComponent(lang());
  const request=(path)=>api(path+'?language='+language+'&page=1');
- const safe=async(path)=>{try{return await request(path)}catch{return {results:[]}}};
+ const safe=async(path)=>{try{return await request(path)}catch(error){return {results:[],_error:error?.message||'Unknown TMDB error'}}};
  const [trending,popular,series,topRated]=await Promise.all([
   safe('/trending/movie/week'),safe('/movie/popular'),safe('/tv/popular'),safe('/movie/top_rated')
  ]);
@@ -59,7 +59,7 @@ async function load(){
  }else{
   $('#heroTitle').textContent='Featured movies are temporarily unavailable';
   $('#heroFacts').innerHTML='<small>TMDB connection unavailable</small>';
-  $('#heroOverview').textContent='Please try again in a moment.';
+  $('#heroOverview').textContent=apiError||'Please try again in a moment.';
   $('#heroShot').style.backgroundImage='linear-gradient(120deg,#101d32,#243a58)';
   $('#heroThumbnails').innerHTML='';
  }
@@ -69,7 +69,7 @@ async function load(){
  rail('topRatedRail',topRated.results);
  grid('movieGrid',popular.results);
  grid('seriesGrid',series.results,'tv');
- if(!trending.results?.length&&!popular.results?.length)error('trendingRail','TMDB could not load movie data. Please refresh and try again.');
+ if(!trending.results?.length&&!popular.results?.length){const apiError=trending._error||popular._error;error('trendingRail',apiError?'TMDB error: '+apiError:'TMDB could not load movie data. Please refresh and try again.');}
 }
 function play(name,key){$('#playerTitle').textContent=name+' — Trailer';$('#trailerFrame').src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(key)+'?autoplay=1&rel=0';$('#openYoutube').onclick=()=>window.open('https://www.youtube.com/watch?v='+encodeURIComponent(key),'_blank','noopener');$('#playerModal').showModal();}
 async function details(id,type){
