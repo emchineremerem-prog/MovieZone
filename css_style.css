@@ -302,3 +302,13 @@ dialog.player[open] { display: flex; }
  #detailModal .episode-card { grid-template-columns:116px minmax(0,1fr); gap:10px; padding:8px; }
  #detailModal .episode-card img,.episode-placeholder { width:116px; }
 }
+
+
+/* Homepage search is the first section and stays readable on narrow phones */
+.search-section { min-height:0; padding-top:112px; padding-bottom:34px; }
+.search-section h1 { margin-bottom:12px; }
+.search-section #q { font-size:clamp(18px,2.2vw,23px); letter-spacing:-.025em; padding:10px 0 12px; margin-bottom:18px; }
+@media(max-width:760px) {
+  .search-section { padding-top:82px; padding-bottom:20px; }
+  .search-section #q { font-size:14px; letter-spacing:-.015em; }
+}
