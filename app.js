@@ -14,6 +14,9 @@ function card(m,type='movie'){return '<article class="post" role="button" tabind
 function grid(id,items,type='movie'){const e=$('#'+id);if(e)e.innerHTML=items?.length?items.map(m=>card(m,type)).join(''):'<p class="note">No titles found.</p>';}
 function rail(id,items,type='movie'){grid(id,items,type);}
 function saved(){try{return JSON.parse(localStorage.getItem('mz_watchlist')||'[]')}catch{return [];}}
+function historyItems(){try{return JSON.parse(localStorage.getItem('mz_history')||'[]')}catch{return [];}}
+function addHistory(m,type){const a=historyItems().filter(x=>!(x.id===m.id&&(x.media_type||'movie')===type));a.unshift({...m,media_type:type,viewed_at:Date.now()});localStorage.setItem('mz_history',JSON.stringify(a.slice(0,30)));renderHistory();}
+function renderHistory(){const a=historyItems();grid('recentlyViewedRail',a.slice(0,12));grid('historyGrid',a);$('#recentlyViewedRail .post,#historyGrid .post').forEach(e=>{const m=a.find(x=>String(x.id)===e.dataset.id);if(m)e.dataset.type=m.media_type||'movie';});}
 function renderSaved(){grid('watchlist',saved());$$('#watchlist .post').forEach((e,i)=>e.dataset.type=saved()[i]?.media_type||'movie');}
 function save(m,type){const a=saved();if(!a.some(x=>x.id===m.id&&(x.media_type||'movie')===type)){a.unshift({...m,media_type:type});localStorage.setItem('mz_watchlist',JSON.stringify(a));}renderSaved();$('#heroSave').textContent='✓ Saved to My List';}
 function showHero(i){const m=state.featured[i];if(!m)return;state.active=m;$('#heroShot').style.backgroundImage=m.backdrop_path?'url("'+IMG+'original'+m.backdrop_path+'")':'linear-gradient(120deg,#171717,#303030)';$('#heroTitle').textContent=name(m);$('#heroOverview').textContent=m.overview||'Discover this title on MovieZone.';$('#heroFacts').innerHTML='<small>★ '+(m.vote_average?Number(m.vote_average).toFixed(1):'—')+'</small><small>'+year(m)+'</small><small>Movie</small>';}
@@ -23,6 +26,7 @@ async function details(id,type){
  try{
   const tv=type==='tv', endpoint=tv?'tv':'movie';
   const m=await api('/'+endpoint+'/'+id+'?language='+encodeURIComponent(lang())+'&append_to_response=videos,credits');
+  addHistory(m,type);
   const n=name(m), videos=m.videos?.results||[];
   const tr=videos.find(x=>x.site==='YouTube'&&x.type==='Trailer'&&x.official)||videos.find(x=>x.site==='YouTube'&&x.type==='Trailer')||videos.find(x=>x.site==='YouTube');
   const cast=(m.credits?.cast||[]).slice(0,18);
@@ -69,15 +73,16 @@ async function genre(id){try{const d=await api('/discover/movie?language='+encod
 document.addEventListener('click',e=>{const p=e.target.closest('.post');if(p)details(p.dataset.id,p.dataset.type||'movie');const d=e.target.closest('[data-slide]');if(d)showHero(Number(d.dataset.slide));const g=e.target.closest('[data-genre]');if(g){$$('#genrePicks [data-genre]').forEach(x=>x.removeAttribute('aria-current'));g.setAttribute('aria-current','true');genre(g.dataset.genre);}const sc=e.target.closest('[data-scroll]');if(sc)$('#'+sc.dataset.scroll)?.scrollBy({left:Number(sc.dataset.dir)*650,behavior:'smooth'});});
 document.addEventListener('keydown',e=>{const p=e.target.closest('.post');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();details(p.dataset.id,p.dataset.type||'movie');}});
 const headerSearch=$('#headerSearch');
-headerSearch.addEventListener('input',e=>{const value=e.target.value;$('#q').value=value;clearTimeout(state.timer);state.timer=setTimeout(()=>search(value.trim()),350);});
-headerSearch.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search(headerSearch.value.trim());$('#q').value=headerSearch.value;}});
+headerSearch.addEventListener('input',e=>{const value=e.target.value;clearTimeout(state.timer);state.timer=setTimeout(()=>search(value.trim()),350);});
+headerSearch.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search(headerSearch.value.trim());}});
 $('#languageSelect').value=state.language;
-$('#languageSelect').addEventListener('change',e=>{state.language=e.target.value;localStorage.setItem('mz_language',state.language);$('#headerSearch').value='';$('#q').value='';load();});
-$('#q').addEventListener('input',e=>{clearTimeout(state.timer);const q=e.target.value.trim();state.timer=setTimeout(()=>search(q),350);});
+$('#languageSelect').addEventListener('change',e=>{state.language=e.target.value;localStorage.setItem('mz_language',state.language);$('#headerSearch').value='';load();});
+
 $('#movieSort').onchange=e=>sort(e.target.value);
 $('#heroDetails').onclick=()=>state.active&&details(state.active.id,'movie');
+$('#heroTrailer').onclick=async()=>{if(!state.active)return;try{const m=await api('/movie/'+state.active.id+'?language='+encodeURIComponent(lang())+'&append_to_response=videos');const v=m.videos?.results||[],t=v.find(x=>x.site==='YouTube'&&x.type==='Trailer'&&x.official)||v.find(x=>x.site==='YouTube'&&x.type==='Trailer')||v.find(x=>x.site==='YouTube');if(t)play(name(m),t.key);else alert('No trailer is available for this title.');}catch(e){alert(e.message);}};
 $('#heroSave').onclick=()=>state.active&&save(state.active,'movie');
 
 $('#closeSettings').onclick=()=>$('#settingsModal').close();$('#closeDetail').onclick=()=>$('#detailModal').close();$('#closePlayer').onclick=()=>{$('#trailerFrame').src='';$('#playerModal').close();};$('#playerModal').addEventListener('close',()=>$('#trailerFrame').src='');
-renderSaved();load();
+renderSaved();renderHistory();load();
 })();
