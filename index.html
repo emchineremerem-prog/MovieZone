@@ -12,7 +12,7 @@
 <header class="top" id="topbar">
   <a class="logo" href="#home" aria-label="MovieZone home"><strong style="font-size:25px;letter-spacing:-1.5px">MOVIE<span style="color:#d4ff65">ZONE</span></strong></a>
   <nav aria-label="Main navigation">
-    <a href="#home" aria-current="page">Home</a><a href="#movies">Movies</a><a href="#series">Series</a><a href="#genres">Genres</a><a href="#my-list">My List</a><a href="#features">Features</a>
+    <a href="#home" aria-current="page">Home</a><a href="#movies">Movies</a><a href="#series">Series</a><a href="#genres">Genres</a><a href="#my-list">My List</a>
   </nav>
   <div class="top-tools">
     <label class="header-search" aria-label="Search movies and series">
@@ -29,9 +29,6 @@
 
 <main id="home">
   <section class="page search-section" id="movies">
-    <h1>Find your next movie</h1>
-    <label class="note" for="q">Search titles</label>
-    <input id="q" type="search" placeholder="Search movies, series and people…" autocomplete="off">
     <div class="pick"><select id="movieSort" aria-label="Sort movies"><option value="popular">Popular</option><option value="top_rated">Top rated</option><option value="now_playing">Now playing</option><option value="upcoming">Coming soon</option></select></div>
     <div class="grid" id="movieGrid"><p class="note">Loading the movie catalogue…</p></div>
   </section>
@@ -48,8 +45,11 @@
       </div>
       <div class="facts" id="heroFacts"><small>Discover • Watch trailers • Save favourites</small></div>
       <div class="dots" id="heroDots" aria-label="Featured titles"></div>
+      <div class="hero-thumbnails" id="heroThumbnails" aria-label="Choose featured movie"></div>
     </div>
   </section>
+
+  <section class="row recently-row" id="recentlyViewedRow"><div class="head"><h2>Recently viewed</h2><a href="#history">View history</a></div><div class="rail" id="recentlyViewedRail"><p class="note">Your recently viewed titles will appear here.</p></div></section>
 
   <section class="shelves">
     <section class="row" id="trendingRow">
@@ -91,7 +91,9 @@
     <div class="grid" id="watchlist"></div>
   </section>
 
-  <section class="page feature-section" id="features">
+  <section class="page" id="history"><h1>Viewing History</h1><p class="note">Titles you recently opened appear here.</p><div class="grid" id="historyGrid"></div></section>
+
+  <section class="page feature-section" id="features" hidden>
     <div class="feature-intro">
       <span class="soon">MADE FOR MOVIE FANS</span>
       <h1>Everything you need to find your next favourite.</h1>
@@ -118,8 +120,8 @@
   <small>© <span id="year"></span> MovieZone</small>
 </footer>
 
-<nav class="tabs" aria-label="Mobile navigation">
-  <a href="#home" aria-current="page">⌂<span>Home</span></a><a href="#movies">▣<span>Movies</span></a><a href="#series">▤<span>Series</span></a><a href="#my-list">♡<span>My List</span></a>
+<nav class="tabs" aria-label="Main navigation">
+  <a href="#home" aria-current="page"><span class="tab-icon">⌂</span><span>Home</span></a><a href="#movies"><span class="tab-icon">▣</span><span>Movies</span></a><a href="#series"><span class="tab-icon">▤</span><span>Series</span></a><a href="#genres"><span class="tab-icon">◈</span><span>Genres</span></a><a href="#my-list"><span class="tab-icon">♡</span><span>My List</span></a><a href="#history"><span class="tab-icon">◷</span><span>History</span></a>
 </nav>
 
 <dialog class="player" id="playerModal">
