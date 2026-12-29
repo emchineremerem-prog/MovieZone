@@ -254,3 +254,25 @@ dialog.player[open] { display: flex; }
   .language-wrap::after { right:9px; width:6px; height:6px; }
   .language-wrap select { font-size:12px; }
 }
+
+/* Homepage editorial shelves and responsive horizontal carousels */
+.shelves { padding-top: 18px; }
+.rail { scroll-behavior:smooth; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch; }
+.rail .post { width:clamp(142px,15vw,190px); }
+.head>div:first-child { min-width:0; }
+.shelf-hint { color:var(--dim); font-size:12px; margin-top:3px; }
+.rank-number { position:absolute; z-index:2; margin:8px 0 0 8px; font-size:38px; line-height:1; font-weight:900; color:#fff; -webkit-text-stroke:1px rgba(0,0,0,.75); text-shadow:0 2px 8px #000; pointer-events:none; }
+.rail .post { position:relative; }
+#topRatedRail .post { width:clamp(150px,16vw,205px); }
+#topRatedRail .rank-number { font-size:48px; margin:5px 0 0 7px; }
+#heroShot { transition:background-image .5s ease,opacity .7s; }
+@media(max-width:760px) {
+ .shelves { padding-top:8px; }
+ .rail { gap:10px; padding-left:var(--side); padding-right:var(--side); scroll-snap-type:x mandatory; }
+ .rail .post { width:clamp(132px,39vw,164px); scroll-snap-align:start; }
+ #topRatedRail .post { width:clamp(140px,42vw,170px); }
+ .head { gap:10px; }
+ .head h2 { font-size:18px; }
+ .shelf-hint { font-size:11px; }
+}
+@media(prefers-reduced-motion:reduce) { .rail { scroll-behavior:auto; } }
