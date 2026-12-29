@@ -19,7 +19,8 @@ function historyItems(){try{return JSON.parse(localStorage.getItem('mz_history')
 function renderHistory(){
  const items=historyItems();
  const markup=items.slice(0,12).map(m=>'<div class="recent-item">'+card(m,m.media_type||'movie')+'<button class="recent-add" type="button" data-recent-add="'+m.id+'" data-type="'+(m.media_type||'movie')+'" aria-label="Add '+esc(name(m))+' to My List">＋</button></div>').join('');
- $('#recentlyViewedRail').innerHTML=markup||'<p class="note">Movies you open will appear here.</p>';
+ $('#recentlyViewedRow').hidden=items.length===0;
+ $('#recentlyViewedRail').innerHTML=markup;
  grid('historyGrid',items);
  $$('#historyGrid .post').forEach((e,i)=>e.dataset.type=items[i]?.media_type||'movie');
 }
@@ -38,9 +39,38 @@ function showHero(i){
  $$('#heroThumbnails button').forEach((b,index)=>b.setAttribute('aria-current',index===i?'true':'false'));
  $('#heroSave').textContent=saved().some(x=>x.id===m.id)?'✓ In My List':'＋ Add to List';
 }
-async function load(){try{const [t,p,s,r]=await Promise.all([api('/trending/movie/week?language='+encodeURIComponent(lang())+''),api('/movie/popular?language='+encodeURIComponent(lang())+'&page=1'),api('/tv/popular?language='+encodeURIComponent(lang())+'&page=1'),api('/movie/top_rated?language='+encodeURIComponent(lang())+'&page=1')]);state.featured=(t.results||[]).slice(0,5);
- $('#heroThumbnails').innerHTML=state.featured.map((m,i)=>'<button type="button" class="hero-thumb" data-feature-slide="'+i+'" aria-label="Show '+esc(name(m))+'" '+(!i?'aria-current="true"':'')+'><img src="'+(m.backdrop_path?IMG+'w300'+m.backdrop_path:poster(m.poster_path))+'" alt=""></button>').join('');
- showHero(0);rail('trendingRail',t.results);rail('popularRail',p.results);rail('seriesRail',s.results,'tv');rail('topRatedRail',r.results);grid('movieGrid',p.results);grid('seriesGrid',s.results,'tv');}catch(e){['trendingRail','popularRail','seriesRail','topRatedRail','movieGrid','seriesGrid'].forEach(id=>error(id,e.message));}}
+async function load(){
+ const language=encodeURIComponent(lang());
+ const request=(path)=>api(path+'?language='+language+'&page=1');
+ const safe=async(path)=>{try{return await request(path)}catch{return {results:[]}}};
+ const [trending,popular,series,topRated]=await Promise.all([
+  safe('/trending/movie/week'),safe('/movie/popular'),safe('/tv/popular'),safe('/movie/top_rated')
+ ]);
+ let picks=(trending.results||[]).filter(m=>m&&m.id&&m.backdrop_path);
+ if(picks.length<3){
+  const fallback=(popular.results||[]).filter(m=>m&&m.id&&m.backdrop_path);
+  const seen=new Set(picks.map(m=>String(m.id)));
+  for(const m of fallback){if(!seen.has(String(m.id))){picks.push(m);seen.add(String(m.id));}}
+ }
+ state.featured=picks.slice(0,5);
+ if(state.featured.length){
+  $('#heroThumbnails').innerHTML=state.featured.map((m,i)=>'<button type="button" class="hero-thumb" data-feature-slide="'+i+'" aria-label="Show '+esc(name(m))+'" '+(!i?'aria-current="true"':'')+'><img loading="lazy" src="'+IMG+'w300'+m.backdrop_path+'" alt=""></button>').join('');
+  showHero(0);
+ }else{
+  $('#heroTitle').textContent='Featured movies are temporarily unavailable';
+  $('#heroFacts').innerHTML='<small>TMDB connection unavailable</small>';
+  $('#heroOverview').textContent='Please try again in a moment.';
+  $('#heroShot').style.backgroundImage='linear-gradient(120deg,#101d32,#243a58)';
+  $('#heroThumbnails').innerHTML='';
+ }
+ rail('trendingRail',trending.results?.length?trending.results:popular.results);
+ rail('popularRail',popular.results);
+ rail('seriesRail',series.results,'tv');
+ rail('topRatedRail',topRated.results);
+ grid('movieGrid',popular.results);
+ grid('seriesGrid',series.results,'tv');
+ if(!trending.results?.length&&!popular.results?.length)error('trendingRail','TMDB could not load movie data. Please refresh and try again.');
+}
 function play(name,key){$('#playerTitle').textContent=name+' — Trailer';$('#trailerFrame').src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(key)+'?autoplay=1&rel=0';$('#openYoutube').onclick=()=>window.open('https://www.youtube.com/watch?v='+encodeURIComponent(key),'_blank','noopener');$('#playerModal').showModal();}
 async function details(id,type){
  try{
@@ -97,11 +127,11 @@ document.addEventListener('click',e=>{
  const p=e.target.closest('.post');if(p)details(p.dataset.id,p.dataset.type||'movie');const g=e.target.closest('[data-genre]');if(g){$$('#genrePicks [data-genre]').forEach(x=>x.removeAttribute('aria-current'));g.setAttribute('aria-current','true');genre(g.dataset.genre);}const sc=e.target.closest('[data-scroll]');if(sc)$('#'+sc.dataset.scroll)?.scrollBy({left:Number(sc.dataset.dir)*650,behavior:'smooth'});});
 document.addEventListener('keydown',e=>{const p=e.target.closest('.post');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();details(p.dataset.id,p.dataset.type||'movie');}});
 const headerSearch=$('#headerSearch');
-headerSearch.addEventListener('input',e=>{const value=e.target.value;$('#q').value=value;clearTimeout(state.timer);state.timer=setTimeout(()=>search(value.trim()),350);});
-headerSearch.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search(headerSearch.value.trim());$('#q').value=headerSearch.value;}});
+headerSearch.addEventListener('input',e=>{const value=e.target.value;const legacySearch=$('#q');if(legacySearch)legacySearch.value=value;clearTimeout(state.timer);state.timer=setTimeout(()=>search(value.trim()),350);});
+headerSearch.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search(headerSearch.value.trim());const legacySearch=$('#q');if(legacySearch)legacySearch.value=headerSearch.value;}});
 $('#languageSelect').value=state.language;
-$('#languageSelect').addEventListener('change',e=>{state.language=e.target.value;localStorage.setItem('mz_language',state.language);$('#headerSearch').value='';$('#q').value='';load();});
-$('#q').addEventListener('input',e=>{clearTimeout(state.timer);const q=e.target.value.trim();state.timer=setTimeout(()=>search(q),350);});
+$('#languageSelect').addEventListener('change',e=>{state.language=e.target.value;localStorage.setItem('mz_language',state.language);$('#headerSearch').value='';if($('#q'))$('#q').value='';load();});
+if($('#q'))$('#q').addEventListener('input',e=>{clearTimeout(state.timer);const q=e.target.value.trim();state.timer=setTimeout(()=>search(q),350);});
 $('#movieSort').onchange=e=>sort(e.target.value);
 $('#heroTrailer').onclick=async()=>{
  if(!state.active)return;
