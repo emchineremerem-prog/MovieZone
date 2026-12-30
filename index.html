@@ -6,7 +6,7 @@
 <title>MovieZone — Discover your next favourite</title>
 
 <link rel="preconnect" href="https://image.tmdb.org">
-<link rel="stylesheet" href="css_style.css">
+<link rel="stylesheet" href="css_style.css">\n<link rel="stylesheet" href="streaming-sections.css">
 </head>
 <body>
 <header class="top" id="topbar">
@@ -62,11 +62,23 @@
 <section class="row" id="seriesRow"><div class="head"><h2>Popular Series</h2><div class="arrows"><button data-scroll="seriesRail" data-dir="-1">‹</button><button data-scroll="seriesRail" data-dir="1">›</button></div></div><div class="rail" id="seriesRail"></div></section></section>
 
 
+  <section class="streaming-section" id="streaming" aria-labelledby="streamTitle">
+    <div class="stream-heading">
+      <div><span class="stream-kicker">BROWSE BY SERVICE</span><h2 class="stream-title" id="streamTitle">Streaming on</h2></div>
+      <span class="stream-region">US catalogue</span>
+    </div>
+    <div class="stream-countdown" aria-hidden="true"><span>08<small>DAYS</small></span><span>14<small>HOURS</small></span><span>32<small>MINUTES</small></span><span>09<small>SECONDS</small></span></div>
+    <div class="stream-controls">
+      <div class="stream-control"><label for="streamBrowse">BROWSE</label><select id="streamBrowse"><option value="movie">Movies</option><option value="tv">TV Shows</option></select></div>
+      <div class="stream-control"><label for="streamSort">SORT TITLES</label><select id="streamSort"><option value="popularity.desc">Most popular</option><option value="vote_average.desc">Top rated</option><option value="primary_release_date.desc">Newest</option></select></div>
+      <p class="stream-help">Choose a service to explore its catalogue</p>
+    </div>
+    <div class="stream-services-wrap"><div class="stream-services" id="streamServices" aria-label="US streaming services"><p class="stream-empty">Loading streaming services…</p></div></div>
+  </section>
+
   <section class="page search-section" id="movies">
-    <h1>Movies</h1>
-    <p class="note">Browse popular titles or search from the top bar.</p>
-    <div class="pick"><select id="movieSort" aria-label="Sort movies"><option value="popular">Popular</option><option value="top_rated">Top rated</option><option value="now_playing">Now playing</option><option value="upcoming">Coming soon</option></select></div>
-    <div class="provider-filter" data-provider-group="movie"><div class="provider-filter-heading"><span>Stream on</span><small>United States</small></div><div class="provider-options" id="movieProviders" aria-label="Filter by US streaming service"><button class="provider-chip active" type="button" data-provider="all" aria-pressed="true">All services</button></div></div><div class="grid" id="movieGrid"><p class="note">Loading the movie catalogue…</p></div>
+    <div class="movie-heading"><div><h1>Movies</h1><p class="note">Browse popular titles or search from the top bar.</p></div><div class="pick"><select id="movieSort" aria-label="Sort movies"><option value="popular">Popular</option><option value="top_rated">Top rated</option><option value="now_playing">Newest</option></select></div></div>
+    <div class="grid" id="movieGrid"><p class="note">Loading the movie catalogue…</p></div>
   </section>
 
   <section class="page" id="series">
@@ -142,6 +154,6 @@
 
   </div>
 </dialog>
-<script src="app.js" defer=""></script>
+<script src="app.js" defer=""></script>\n<script src="streaming-sections.js" defer=""></script>
 
 </body></html>
