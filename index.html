@@ -66,12 +66,12 @@
     <h1>Movies</h1>
     <p class="note">Browse popular titles or search from the top bar.</p>
     <div class="pick"><select id="movieSort" aria-label="Sort movies"><option value="popular">Popular</option><option value="top_rated">Top rated</option><option value="now_playing">Now playing</option><option value="upcoming">Coming soon</option></select></div>
-    <div class="grid" id="movieGrid"><p class="note">Loading the movie catalogue…</p></div>
+    <div class="provider-filter" data-provider-group="movie"><div class="provider-filter-heading"><span>Stream on</span><small>United States</small></div><div class="provider-options" id="movieProviders" aria-label="Filter by US streaming service"><button class="provider-chip active" type="button" data-provider="all" aria-pressed="true">All services</button></div></div><div class="grid" id="movieGrid"><p class="note">Loading the movie catalogue…</p></div>
   </section>
 
   <section class="page" id="series">
     <h1>Series to get into</h1>
-    <div class="grid" id="seriesGrid"><p class="note">Popular series will appear here.</p></div>
+    <div class="provider-filter" data-provider-group="tv"><div class="provider-filter-heading"><span>Stream on</span><small>United States</small></div><div class="provider-options" id="tvProviders" aria-label="Filter by US streaming service"><button class="provider-chip active" type="button" data-provider="all" aria-pressed="true">All services</button></div></div><div class="grid" id="seriesGrid"><p class="note">Popular series will appear here.</p></div>
   </section>
 
   <section class="page" id="genres">

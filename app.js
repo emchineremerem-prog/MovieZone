@@ -107,8 +107,58 @@ async function details(id,type,autoStart=false){
 }
 async function search(q){if(!q){load();return;}try{const d=await api('/search/multi?language='+encodeURIComponent(lang())+'&include_adult=false&query='+encodeURIComponent(q)),a=(d.results||[]).filter(x=>['movie','tv'].includes(x.media_type));grid('movieGrid',a);$$('#movieGrid .post').forEach(e=>{const m=a.find(x=>String(x.id)===e.dataset.id);if(m)e.dataset.type=m.media_type;});$('#movies').scrollIntoView({behavior:'smooth'});}catch(e){error('movieGrid',e.message);}}
 async function sort(v){try{const d=await api((v==='popular'?'/movie/popular':'/movie/'+v)+'?language='+encodeURIComponent(lang())+'&page=1');grid('movieGrid',d.results);}catch(e){error('movieGrid',e.message);}}
+
+const US_STREAMING_SERVICES=[
+ {id:8,name:'Netflix'},
+ {id:9,name:'Prime Video'},
+ {id:337,name:'Disney+'},
+ {id:15,name:'Hulu'},
+ {id:189,name:'Max'}
+];
+const providerState={movie:'all',tv:'all'};
+let providerCatalog={};
+async function initProviderFilters(){
+ try{
+  const data=await api('/watch/providers/movie?watch_region=US&language=en-US');
+  const available=data.results||[];
+  for(const service of US_STREAMING_SERVICES){
+   const match=available.find(p=>Number(p.provider_id)===service.id);
+   if(match)providerCatalog[service.id]={...service,logo_path:match.logo_path};
+  }
+  ['movie','tv'].forEach(type=>{
+   const target=$('#'+type+'Providers');if(!target)return;
+   target.innerHTML='<button class="provider-chip active" type="button" data-provider="all" aria-pressed="true">All services</button>'+
+    US_STREAMING_SERVICES.filter(s=>providerCatalog[s.id]).map(s=>{
+     const p=providerCatalog[s.id];
+     return '<button class="provider-chip" type="button" data-provider="'+s.id+'" aria-pressed="false" aria-label="Show '+esc(s.name)+' titles"><img src="'+IMG+'w92'+esc(p.logo_path)+'" alt=""><span>'+esc(s.name)+'</span></button>';
+    }).join('');
+  });
+ }catch(e){console.warn('Streaming provider logos could not be loaded:',e);}
+}
+async function filterByProvider(type,id){
+ providerState[type]=String(id);
+ const target=$('#'+type+'Providers');
+ if(target)target.querySelectorAll('[data-provider]').forEach(b=>{
+  const active=String(b.dataset.provider)===String(id);
+  b.classList.toggle('active',active);b.setAttribute('aria-pressed',active?'true':'false');
+ });
+ const gridId=type==='movie'?'movieGrid':'seriesGrid';
+ if(String(id)==='all'){
+  try{const d=await api(type==='movie'?'/movie/popular?language='+encodeURIComponent(lang())+'&page=1':'/tv/popular?language='+encodeURIComponent(lang())+'&page=1');grid(gridId,d.results,type==='tv'?'tv':'movie');}
+  catch(e){error(gridId,e.message);}
+  return;
+ }
+ try{
+  const endpoint=type==='movie'?'/discover/movie':'/discover/tv';
+  const d=await api(endpoint+'?language='+encodeURIComponent(lang())+'&watch_region=US&with_watch_providers='+encodeURIComponent(id)+'&with_watch_monetization_types=flatrate&sort_by=popularity.desc&page=1');
+  grid(gridId,d.results,type==='tv'?'tv':'movie');
+  if(!d.results?.length)error(gridId,'No titles found for this service in the US catalogue right now.');
+ }catch(e){error(gridId,e.message);}
+}
 async function genre(id){try{const d=await api('/discover/movie?language='+encodeURIComponent(lang())+'&sort_by=popularity.desc&with_genres='+id);grid('genreGrid',d.results);}catch(e){error('genreGrid',e.message);}}
 document.addEventListener('click',e=>{
+ const provider=e.target.closest('[data-provider]');
+ if(provider){const group=provider.closest('[data-provider-group]');if(group){filterByProvider(group.dataset.providerGroup,provider.dataset.provider);}return;}
  const recentAdd=e.target.closest('[data-recent-add]');
  if(recentAdd){e.preventDefault();e.stopPropagation();const item=historyItems().find(x=>String(x.id)===recentAdd.dataset.recentAdd);if(item){save(item,item.media_type||'movie');recentAdd.textContent='✓';}return;}
  const feature=e.target.closest('[data-feature-slide]');if(feature){showHero(Number(feature.dataset.featureSlide));if(state.timer)clearInterval(state.timer);state.timer=setInterval(()=>{if(document.hidden||$('#detailModal').open||$('#playerModal').open)return;showHero((state.featured.indexOf(state.active)+1)%state.featured.length);},5000);return;}
@@ -133,5 +183,5 @@ $('#heroWatchNow').onclick=()=>state.active&&details(state.active.id,'movie',tru
 $('#heroSave').onclick=()=>state.active&&save(state.active,'movie');
 
 $('#closeSettings').onclick=()=>$('#settingsModal').close();$('#closeDetail').onclick=()=>$('#detailModal').close();$('#closePlayer').onclick=()=>{$('#trailerFrame').src='';$('#playerModal').close();};$('#playerModal').addEventListener('close',()=>$('#trailerFrame').src='');
-renderSaved();renderHistory();load();
+renderSaved();renderHistory();initProviderFilters();load();
 })();
