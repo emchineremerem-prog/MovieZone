@@ -54,6 +54,8 @@ async function load(){
  if(state.featured.length){
   $('#heroThumbnails').innerHTML=state.featured.map((m,i)=>'<button type="button" class="hero-thumb" data-feature-slide="'+i+'" aria-label="Show '+esc(name(m))+'" '+(!i?'aria-current="true"':'')+'><img loading="lazy" src="'+IMG+'w300'+m.backdrop_path+'" alt=""></button>').join('');
   showHero(0);
+  if(state.timer)clearInterval(state.timer);
+  state.timer=setInterval(()=>{if(document.hidden||$('#detailModal').open||$('#playerModal').open)return;showHero((state.featured.indexOf(state.active)+1)%state.featured.length);},5000);
  }else{
   $('#heroTitle').textContent='Featured movies are temporarily unavailable';
   $('#heroFacts').innerHTML='<small>TMDB connection unavailable</small>';
@@ -61,10 +63,14 @@ async function load(){
   $('#heroShot').style.backgroundImage='linear-gradient(120deg,#101d32,#243a58)';
   $('#heroThumbnails').innerHTML='';
  }
- rail('trendingRail',trending.results?.length?trending.results:popular.results);
- rail('popularRail',popular.results);
+ rail('top10Rail',(topRated.results||[]).slice(0,10));
+ rail('latestRail',latest.results);
+ rail('fansRail',fans.results);
+ const watched=historyItems();const watchedGenres=[...new Set(watched.flatMap(m=>m.genre_ids||[]))].slice(0,3);let recommended=[];
+ if(watchedGenres.length){try{const rec=await api('/discover/movie?language='+language+'&sort_by=popularity.desc&include_adult=false&with_genres='+watchedGenres.join(',')+'&page=1');recommended=(rec.results||[]).filter(m=>!watched.some(w=>String(w.id)===String(m.id)));}catch{}}
+ if(!recommended.length)recommended=(trending.results||popular.results||[]).filter(m=>!watched.some(w=>String(w.id)===String(m.id)));
+ rail('recommendedRail',recommended);
  rail('seriesRail',series.results,'tv');
- rail('topRatedRail',topRated.results);
  grid('movieGrid',popular.results);
  grid('seriesGrid',series.results,'tv');
  if(!trending.results?.length&&!popular.results?.length){const apiError=trending._error||popular._error;error('trendingRail',apiError?'TMDB error: '+apiError:'TMDB could not load movie data. Please refresh and try again.');}
