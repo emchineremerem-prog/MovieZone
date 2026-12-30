@@ -35,7 +35,8 @@ async function loadCatalogue(){
 function update(){document.querySelectorAll('[data-stream-provider]').forEach(b=>{const active=String(b.dataset.streamProvider)===String(state.provider);b.setAttribute('aria-pressed',active?'true':'false');});loadCatalogue();}
 document.addEventListener('change',e=>{
  if(e.target.id==='streamBrowse'){state.type=e.target.value;state.provider='all';const moviePage=$('#movies');const seriesPage=$('#series');if(moviePage)moviePage.hidden=state.type!=='movie';if(seriesPage)seriesPage.hidden=state.type!=='tv';update();}
- if(e.target.id==='streamSort'){state.sort=e.target.value;update();}\n if(e.target.id==='movieSort'){state.sort=e.target.value==='popular'?'popularity.desc':e.target.value==='top_rated'?'vote_average.desc':'primary_release_date.desc';state.provider='all';update();}
+ if(e.target.id==='streamSort'){state.sort=e.target.value;update();}
+ if(e.target.id==='movieSort'){state.sort=e.target.value==='popular'?'popularity.desc':e.target.value==='top_rated'?'vote_average.desc':'primary_release_date.desc';state.provider='all';update();}
 });
 document.addEventListener('click',e=>{const b=e.target.closest('[data-stream-provider]');if(!b)return;state.provider=b.dataset.streamProvider;update();});
 loadServices();
