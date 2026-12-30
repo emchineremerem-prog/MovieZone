@@ -1,0 +1,66 @@
+/* Streaming service browse + compact movie catalogue */
+.streaming-section{position:relative;isolation:isolate;overflow:hidden;padding:70px var(--side) 48px;background:radial-gradient(ellipse at 50% 58%,#17263a 0%,#0b1422 52%,#080f1a 100%);}
+.streaming-section::before{content:"";position:absolute;z-index:-1;width:min(92vw,1080px);aspect-ratio:1;border:1px solid rgba(151,177,210,.08);border-radius:50%;left:50%;top:48%;transform:translate(-50%,-50%);box-shadow:0 0 0 42px rgba(151,177,210,.018),0 0 0 95px rgba(151,177,210,.014),0 0 0 150px rgba(151,177,210,.01);}
+.stream-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:0 0 28px;}
+.stream-kicker{display:block;color:#c8d2e1;font-size:12px;letter-spacing:.19em;font-weight:800;margin-bottom:8px;}
+.stream-title{font-size:clamp(32px,5vw,52px);font-weight:800;letter-spacing:-.045em;line-height:1.05;border-left:5px solid #dce7f6;padding-left:15px;}
+.stream-region{color:#aeb9ca;font-size:clamp(16px,2.3vw,25px);white-space:nowrap;padding-bottom:5px;}
+.stream-controls{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;padding:22px 24px 18px;border:1px solid rgba(191,210,238,.17);border-radius:26px;background:linear-gradient(135deg,rgba(31,49,72,.94),rgba(29,48,72,.86));box-shadow:0 16px 42px rgba(0,0,0,.16);margin-bottom:24px;}
+.stream-control label{display:block;color:#b7c4d5;font-size:12px;letter-spacing:.12em;font-weight:800;margin:0 0 9px 4px;}
+.stream-control select{width:100%;max-width:none;min-height:58px;border-radius:999px;border:1px solid rgba(205,220,241,.19);padding:0 46px 0 22px;background-color:rgba(255,255,255,.1);font-size:17px;font-weight:700;}
+.stream-help{grid-column:1/-1;color:#aab8ca;font-size:15px;padding:0 4px 1px;margin-top:0;}
+.stream-services-wrap{position:relative;z-index:1;overflow:hidden;}
+.stream-services{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px 2px 12px;overscroll-behavior-inline:contain;}
+.stream-services::-webkit-scrollbar{display:none;}
+.stream-service{flex:0 0 clamp(148px,34vw,220px);height:118px;display:grid;place-items:center;border:1px solid rgba(181,204,235,.13);border-radius:25px;background:linear-gradient(145deg,rgba(35,54,78,.96),rgba(26,43,66,.96));scroll-snap-align:start;cursor:pointer;transition:transform .2s,border-color .2s,background .2s;overflow:hidden;padding:16px;}
+.stream-service:hover{transform:translateY(-3px);border-color:rgba(220,235,255,.5);}
+.stream-service[aria-pressed=true]{border:2px solid #e4edf9;background:linear-gradient(145deg,#34475f,#263950);box-shadow:0 0 0 3px rgba(221,235,255,.1);}
+.stream-service img{display:block;max-width:100%;width:94px;height:78px;object-fit:contain;}
+.stream-service .service-name{font-size:17px;font-weight:800;letter-spacing:-.02em;text-align:center;}
+.stream-service .service-logo-fallback{font-size:22px;font-weight:900;text-align:center;}
+.stream-empty{color:#aebbd0;padding:18px 4px;}
+.stream-countdown{position:absolute;z-index:-1;left:50%;top:53%;width:max-content;transform:translate(-50%,-50%);display:flex;gap:clamp(14px,3vw,42px);opacity:.10;pointer-events:none;white-space:nowrap;}
+.stream-countdown span{display:grid;text-align:center;font-size:clamp(24px,5vw,58px);font-weight:900;line-height:1;}
+.stream-countdown small{font-size:10px;letter-spacing:.15em;margin-top:8px;color:#c6d3e5;}
+#movies{background:#050608;padding-top:76px;}
+#movies .movie-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:24px;}
+#movies .movie-heading h1{font-size:clamp(36px,5vw,54px);margin:0 0 8px;}
+#movies .movie-heading .note{padding:0;color:#9ba2ad;font-size:15px;}
+#movies .pick{margin:0 0 24px;flex:none;}
+#movies #movieSort{min-width:140px;max-width:180px;min-height:42px;border-radius:9px;background-color:#15171c;border-color:#333943;}
+#movieGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 12px;}
+#movieGrid .post .pic{border-radius:9px;margin-bottom:8px;}
+#movieGrid .post>b{font-size:13px;line-height:1.35;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:35px;}
+@media(min-width:761px){
+ .streaming-section{padding:90px max(var(--side),calc((100vw - 1200px)/2)) 58px;}
+ .stream-controls{grid-template-columns:1fr 1fr;padding:28px 32px 22px;}
+ .stream-service{height:144px;flex-basis:clamp(180px,23vw,270px);}
+ #movieGrid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:28px 18px;}
+}
+@media(max-width:760px){
+ .streaming-section{padding-top:92px;padding-bottom:38px;}
+ .stream-heading{align-items:center;margin-bottom:24px;}
+ .stream-title{font-size:34px;padding-left:12px;border-left-width:4px;}
+ .stream-kicker{font-size:11px;margin-bottom:7px;}
+ .stream-region{font-size:15px;}
+ .stream-controls{gap:10px;padding:17px 15px 14px;border-radius:22px;}
+ .stream-control label{font-size:10px;letter-spacing:.1em;margin-left:3px;}
+ .stream-control select{min-height:52px;padding-left:15px;padding-right:32px;font-size:14px;background-position:right 9px center;}
+ .stream-help{font-size:13px;line-height:1.4;}
+ .stream-service{flex-basis:clamp(142px,34vw,190px);height:104px;border-radius:21px;padding:12px;}
+ .stream-service img{width:88px;height:68px;}
+ #movies{padding-top:72px;}
+ #movies .movie-heading{align-items:flex-start;flex-direction:column;gap:10px;margin-bottom:18px;}
+ #movies .movie-heading h1{font-size:36px;}
+ #movies .movie-heading .note{font-size:13px;}
+ #movies .pick{display:flex;width:100%;margin-bottom:20px;}
+ #movies #movieSort{width:100%;max-width:none;min-height:42px;}
+ #movieGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 9px;}
+ #movieGrid .post .pic{border-radius:7px;}
+ #movieGrid .post .facts{inset:auto 5px 5px;gap:3px;}
+ #movieGrid .post .facts small{font-size:10px;}
+ #movieGrid .post>b{font-size:11px;min-height:30px;}
+}
+@media(max-width:360px){.stream-controls{grid-template-columns:1fr}.stream-help{grid-column:1;}#movieGrid{gap:15px 7px;}}
+
+#series .provider-filter{display:none!important;}
