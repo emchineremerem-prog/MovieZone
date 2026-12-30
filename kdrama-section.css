@@ -11,4 +11,5 @@
 .kdrama-row .rail .pic{aspect-ratio:2/3;border-radius:9px;overflow:hidden}
 .kdrama-row .rail .post>b{display:block;margin-top:8px;font-size:13px;line-height:1.35}
 @media(max-width:650px){.kdrama-row{margin-bottom:25px}.kdrama-heading{gap:6px;margin-bottom:11px;padding-inline:2px}.kdrama-title{font-size:clamp(27px,8vw,36px);gap:10px}.kdrama-title::before{width:4px}.kdrama-row .rail{gap:10px;padding-bottom:11px;scrollbar-width:none}.kdrama-row .rail::-webkit-scrollbar{display:none}.kdrama-row .rail>.post{flex-basis:clamp(112px,34vw,145px);width:clamp(112px,34vw,145px)}}
+@media(max-width:600px){.kdrama-title{font-size:20px!important;line-height:1.1!important}}
 @media(prefers-reduced-motion:reduce){.kdrama-row .rail{scroll-behavior:auto}}
