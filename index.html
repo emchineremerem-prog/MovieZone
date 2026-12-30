@@ -11,7 +11,7 @@
 
 <link rel="preconnect" href="https://image.tmdb.org">
 <link rel="stylesheet" href="css_style.css">
-<link rel="stylesheet" href="streaming-sections.css">
+<link rel="stylesheet" href="streaming-sections.css">\n<link rel="stylesheet" href="kdrama-section.css">
 </head>
 <body>
 <header class="top" id="topbar">
@@ -64,7 +64,7 @@
 <section class="row" id="latestRow"><div class="head"><h2>Latest Releases</h2><div class="arrows"><button data-scroll="latestRail" data-dir="-1">‹</button><button data-scroll="latestRail" data-dir="1">›</button></div></div><div class="rail" id="latestRail"></div></section>
 <section class="row" id="fansRow"><div class="head"><h2>Fans' Favorites</h2><div class="arrows"><button data-scroll="fansRail" data-dir="-1">‹</button><button data-scroll="fansRail" data-dir="1">›</button></div></div><div class="rail" id="fansRail"></div></section>
 <section class="row" id="recommendedRow"><div class="head"><h2>Recommended for You</h2><div class="arrows"><button data-scroll="recommendedRail" data-dir="-1">‹</button><button data-scroll="recommendedRail" data-dir="1">›</button></div></div><div class="rail" id="recommendedRail"></div></section>
-<section class="row" id="seriesRow"><div class="head"><h2>Popular Series</h2><div class="arrows"><button data-scroll="seriesRail" data-dir="-1">‹</button><button data-scroll="seriesRail" data-dir="1">›</button></div></div><div class="rail" id="seriesRail"></div></section></section>
+<section class="row" id="seriesRow"><div class="head"><h2>Popular Series</h2><div class="arrows"><button data-scroll="seriesRail" data-dir="-1">‹</button><button data-scroll="seriesRail" data-dir="1">›</button></div></div><div class="rail" id="seriesRail"></div></section>\n<section class="row kdrama-row" id="kdramaRow" aria-labelledby="kdramaTitle"><div class="kdrama-heading"><span class="kdrama-kicker">KOREAN SERIES</span><h2 class="kdrama-title" id="kdramaTitle">K-drama corner</h2></div><div class="rail" id="kdramaRail" aria-label="Popular Korean series"><p class="note">Loading Korean series…</p></div></section></section>
 
 
   <section class="streaming-section" id="streaming" aria-labelledby="streamTitle">
@@ -160,6 +160,6 @@
   </div>
 </dialog>
 <script src="app.js" defer=""></script>
-<script src="streaming-sections.js" defer=""></script>
+<script src="streaming-sections.js" defer=""></script>\n<script src="kdrama-section.js" defer=""></script>
 
 </body></html>
