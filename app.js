@@ -43,9 +43,7 @@ async function load(){
  const language=encodeURIComponent(lang());
  const request=(path)=>api(path+'?language='+language+'&page=1');
  const safe=async(path)=>{try{return await request(path)}catch(error){return {results:[],_error:error?.message||'Unknown TMDB error'}}};
- const [trending,popular,series,topRated]=await Promise.all([
-  safe('/trending/movie/week'),safe('/movie/popular'),safe('/tv/popular'),safe('/movie/top_rated')
- ]);
+ const [trending,popular,series,topRated,latest,fans]=await Promise.all([safe('/trending/movie/week'),safe('/movie/popular'),safe('/tv/popular'),safe('/movie/top_rated'),safe('/movie/now_playing'),safe('/movie/popular')]);
  let picks=(trending.results||[]).filter(m=>m&&m.id&&m.backdrop_path);
  if(picks.length<3){
   const fallback=(popular.results||[]).filter(m=>m&&m.id&&m.backdrop_path);
@@ -107,7 +105,7 @@ async function genre(id){try{const d=await api('/discover/movie?language='+encod
 document.addEventListener('click',e=>{
  const recentAdd=e.target.closest('[data-recent-add]');
  if(recentAdd){e.preventDefault();e.stopPropagation();const item=historyItems().find(x=>String(x.id)===recentAdd.dataset.recentAdd);if(item){save(item,item.media_type||'movie');recentAdd.textContent='✓';}return;}
- const feature=e.target.closest('[data-feature-slide]');if(feature){showHero(Number(feature.dataset.featureSlide));return;}
+ const feature=e.target.closest('[data-feature-slide]');if(feature){showHero(Number(feature.dataset.featureSlide));if(state.timer)clearInterval(state.timer);state.timer=setInterval(()=>{if(document.hidden||$('#detailModal').open||$('#playerModal').open)return;showHero((state.featured.indexOf(state.active)+1)%state.featured.length);},5000);return;}
  const p=e.target.closest('.post');if(p)details(p.dataset.id,p.dataset.type||'movie');const g=e.target.closest('[data-genre]');if(g){$$('#genrePicks [data-genre]').forEach(x=>x.removeAttribute('aria-current'));g.setAttribute('aria-current','true');genre(g.dataset.genre);}const sc=e.target.closest('[data-scroll]');if(sc)$('#'+sc.dataset.scroll)?.scrollBy({left:Number(sc.dataset.dir)*650,behavior:'smooth'});});
 document.addEventListener('keydown',e=>{const p=e.target.closest('.post');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();details(p.dataset.id,p.dataset.type||'movie');}});
 const headerSearch=$('#headerSearch');

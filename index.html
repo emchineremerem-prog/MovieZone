@@ -54,25 +54,12 @@
     <div class="rail" id="recentlyViewedRail"><p class="note">Movies you open will appear here.</p></div>
   </section>
 
-  <section class="shelves">
-    <section class="row" id="trendingRow">
-      <div class="head"><h2>Trending Movies</h2><a href="#movies">Explore all</a><div class="arrows"><button data-scroll="trendingRail" data-dir="-1" aria-label="Scroll left">‹</button><button data-scroll="trendingRail" data-dir="1" aria-label="Scroll right">›</button></div></div>
-      <div class="rail" id="trendingRail"><p class="note">Loading trending movies…</p></div>
-    </section>
-    <section class="row" id="popularRow">
-      <div class="head"><h2>Popular Movies</h2><div class="arrows"><button data-scroll="popularRail" data-dir="-1" aria-label="Scroll left">‹</button><button data-scroll="popularRail" data-dir="1" aria-label="Scroll right">›</button></div></div>
-      <div class="rail" id="popularRail"></div>
-    </section>
-    <section class="row" id="seriesRow">
-      <div class="head"><h2>Popular Series</h2><div class="arrows"><button data-scroll="seriesRail" data-dir="-1" aria-label="Scroll left">‹</button><button data-scroll="seriesRail" data-dir="1" aria-label="Scroll right">›</button></div></div>
-      <div class="rail" id="seriesRail"></div>
-    </section>
-    <section class="row" id="topRatedRow">
-      <div class="head"><h2>Top Rated</h2><div class="arrows"><button data-scroll="topRatedRail" data-dir="-1" aria-label="Scroll left">‹</button><button data-scroll="topRatedRail" data-dir="1" aria-label="Scroll right">›</button></div></div>
-      <div class="rail" id="topRatedRail"></div>
-    </section>
-  </section>
-
+  <section class="shelves homepage-shelves">
+<section class="row" id="top10Row"><div class="head"><h2>Top 10 Movies</h2><div class="arrows"><button data-scroll="top10Rail" data-dir="-1">‹</button><button data-scroll="top10Rail" data-dir="1">›</button></div></div><div class="rail ranked-rail" id="top10Rail"></div></section>
+<section class="row" id="latestRow"><div class="head"><h2>Latest Releases</h2><div class="arrows"><button data-scroll="latestRail" data-dir="-1">‹</button><button data-scroll="latestRail" data-dir="1">›</button></div></div><div class="rail" id="latestRail"></div></section>
+<section class="row" id="fansRow"><div class="head"><h2>Fans' Favorites</h2><div class="arrows"><button data-scroll="fansRail" data-dir="-1">‹</button><button data-scroll="fansRail" data-dir="1">›</button></div></div><div class="rail" id="fansRail"></div></section>
+<section class="row" id="recommendedRow"><div class="head"><h2>Recommended for You</h2><div class="arrows"><button data-scroll="recommendedRail" data-dir="-1">‹</button><button data-scroll="recommendedRail" data-dir="1">›</button></div></div><div class="rail" id="recommendedRail"></div></section>
+<section class="row" id="seriesRow"><div class="head"><h2>Popular Series</h2><div class="arrows"><button data-scroll="seriesRail" data-dir="-1">‹</button><button data-scroll="seriesRail" data-dir="1">›</button></div></div><div class="rail" id="seriesRail"></div></section></section>
 
 
   <section class="page search-section" id="movies">
