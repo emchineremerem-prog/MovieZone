@@ -62,3 +62,5 @@
  #movieGrid .post>b{font-size:11px;min-height:30px;}
 }
 @media(max-width:360px){.stream-controls{grid-template-columns:1fr}.stream-help{grid-column:1;}#movieGrid{gap:15px 7px;}}
+
+#series .provider-filter{display:none!important;}
