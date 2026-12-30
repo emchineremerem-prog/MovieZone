@@ -694,3 +694,40 @@ body.poster-scrolling .poster-play{opacity:0!important;visibility:hidden!importa
 body.poster-scrolling .post .pic>img{filter:none!important;transform:none!important}
 .poster-play:focus-visible{outline:3px solid var(--accent,#d7ff64);outline-offset:-5px}
 @media(prefers-reduced-motion:reduce){.poster-play,.post .pic>img{transition:none}}
+
+
+/* Christmas atmosphere: preserve the supplied full-screen background image. */
+body {
+  background-image: url("christmas-background.png");
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-color: #000;
+}
+
+/* Decorative overlay only: never intercept taps, clicks, or scrolling. */
+#christmas-animation {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 6;
+  pointer-events: none;
+}
+
+/* Keep the existing app chrome and dialogs above the decoration. */
+.top { z-index: 20; }
+.tabs { z-index: 20; }
+.player { z-index: 50; }
+
+@media (max-width: 760px) {
+  body {
+    background-attachment: scroll;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #christmas-animation { display: none; }
+}
