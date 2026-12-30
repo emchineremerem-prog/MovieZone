@@ -604,3 +604,59 @@ footer { padding-bottom:120px; background:#090909; }
 @media(prefers-reduced-motion:reduce) {
   .post img,.hero-thumb,.feature-card { transition:none!important; }
 }
+
+/* Android-first compact title details, smooth controls and subtle glass */
+#detailModal.player{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:env(safe-area-inset-bottom)}
+#detailModal .bar,#playerModal .bar{background:rgba(12,12,12,.84);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+#detailModal .bar{min-height:50px;padding:6px 12px;gap:10px}
+#detailModal .bar b{min-width:0;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+#detailModal .bar button,#playerModal .bar button{min-height:40px;padding:0 13px;border:1px solid rgba(255,255,255,.15);border-radius:12px;background:rgba(255,255,255,.07);color:#fff;touch-action:manipulation}
+#detailModal .detail-hero{min-height:0;height:auto;padding:28px clamp(15px,4vw,44px) 22px;background-position:center 28%}
+#detailModal .detail-copy h1{font-size:clamp(30px,5vw,56px);line-height:1.02;margin-bottom:10px}
+#detailModal .detail-copy .detail-overview{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;font-size:14px;line-height:1.5}
+#detailModal .detail-section{padding-top:16px}
+#detailModal .detail-section h2{margin-bottom:10px}
+#detailModal .act{display:flex;flex-wrap:wrap;gap:9px}
+#detailModal .btn,#detailModal .ghost,#detailModal .stream-section button{min-height:44px;padding:0 16px;border-radius:12px;touch-action:manipulation}
+#detailModal .stream-section{width:100%;max-width:100%;padding:16px clamp(13px,3.5vw,40px) 7px}
+#detailModal .stream-section h2{font-size:19px}
+#detailModal .stream-status{min-height:0;margin:8px 0 11px;line-height:1.4}
+#detailModal .stream-frame{width:100%;aspect-ratio:16/9;min-height:0;border-radius:12px;overflow:hidden;background:#000;border:1px solid rgba(255,255,255,.12)}
+#detailModal .stream-frame iframe{width:100%;height:100%;min-height:0}
+#detailModal .stream-selectors{gap:9px}
+#detailModal .stream-selectors select{min-height:44px;border-radius:11px;padding:0 11px;color:#fff}
+#detailModal .detail-attribution{padding:14px 14px 24px;font-size:10px}
+#playerModal.player{position:fixed;inset:0;width:100vw;width:100dvw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#000;color:#fff}
+#playerModal .bar{min-height:50px;padding:7px 9px;gap:9px;flex-wrap:nowrap}
+#playerModal .bar b{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#playerModal iframe{display:block;width:100%;flex:1;min-height:0;background:#000}
+button,.btn,.ghost{-webkit-tap-highlight-color:transparent}
+@media(max-width:650px){
+ #detailModal.player{height:100dvh}
+ #detailModal #detailBody{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+ #detailModal .detail-hero{min-height:0;height:auto;padding:20px 14px 16px;background-position:center 24%}
+ #detailModal .detail-shade{background:linear-gradient(0deg,#090909 0%,rgba(9,9,9,.9) 25%,rgba(9,9,9,.34) 100%)}
+ #detailModal .detail-kicker{margin-bottom:7px;font-size:10px}
+ #detailModal .detail-copy h1{font-size:clamp(28px,8vw,38px);margin-bottom:8px}
+ #detailModal .detail-copy .facts{gap:9px;margin:8px 0;flex-wrap:wrap}
+ #detailModal .detail-copy .facts small{font-size:11px}
+ #detailModal .detail-copy .detail-overview{-webkit-line-clamp:3;font-size:13px;line-height:1.42;margin-bottom:7px}
+ #detailModal .detail-genres{margin:0 0 10px;font-size:11px}
+ #detailModal .btn,#detailModal .ghost{min-height:42px;padding:0 13px;border-radius:12px;font-size:13px}
+ #detailModal .stream-section{padding:15px 12px 4px}
+ #detailModal .stream-section h2{font-size:18px;margin-bottom:8px}
+ #detailModal .stream-selectors{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ #detailModal .stream-selectors label{min-width:0;font-size:12px}
+ #detailModal .stream-selectors select{width:100%;min-width:0;max-width:100%;font-size:13px}
+ #detailModal .stream-section button{min-height:43px;border-radius:12px}
+ #detailModal .stream-frame{aspect-ratio:16/9;min-height:0;border-radius:11px}
+ #detailModal .cast-rail{gap:10px}
+ #detailModal .cast-card{flex-basis:82px}
+ #detailModal .cast-card img,.cast-placeholder{width:72px;height:90px}
+ #detailModal .detail-section:not(.stream-section){padding:15px 12px 3px}
+ #detailModal .detail-section:not(.stream-section) h2{font-size:18px}
+ #playerModal .bar{min-height:48px;padding:6px 8px}
+ #playerModal .bar button{min-height:38px;padding:0 9px;border-radius:11px;font-size:12px}
+ #playerModal .bar b{font-size:13px}
+}
+@media(max-width:360px){#detailModal .stream-selectors{grid-template-columns:1fr}#detailModal .detail-copy .detail-overview{-webkit-line-clamp:2}}
