@@ -676,3 +676,21 @@ button,.btn,.ghost{-webkit-tap-highlight-color:transparent}
 .provider-chip.active{border-color:#d5f35b;background:rgba(213,243,91,.1);color:#f5f5ed;box-shadow:inset 0 0 0 1px rgba(213,243,91,.2)}
 .provider-chip:hover{border-color:#777}
 @media(max-width:650px){.provider-filter{padding:12px;margin-bottom:18px}.provider-chip{min-height:42px;padding:5px 9px;gap:7px}.provider-chip img{width:27px;height:27px}.provider-filter-heading{margin-bottom:9px}}
+
+/* Poster-card play affordance: hover on desktop, tap-to-reveal on touch. */
+.post .pic{position:relative;isolation:isolate}
+.post .pic>img{transition:filter .2s ease,transform .25s ease}
+.poster-play{position:absolute;inset:0;z-index:3;display:grid;place-items:center;width:100%;height:100%;padding:0;border:0;border-radius:inherit;background:rgba(0,0,0,.28);color:#fff;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease,visibility .18s ease,background .18s ease;cursor:pointer}
+.poster-play span{display:grid;place-items:center;width:58px;height:58px;padding-left:4px;border:1px solid rgba(255,255,255,.75);border-radius:50%;background:rgba(8,14,25,.78);box-shadow:0 5px 24px rgba(0,0,0,.4);font-size:23px;backdrop-filter:blur(8px)}
+@media(hover:hover) and (pointer:fine){
+ .post:hover .poster-play,.post:focus-within .poster-play{opacity:1;visibility:visible;pointer-events:auto}
+ .post:hover .pic>img,.post:focus-within .pic>img{filter:brightness(.62);transform:scale(1.025)}
+}
+@media(hover:none),(pointer:coarse){
+ .post.is-revealed .poster-play{opacity:1;visibility:visible;pointer-events:auto}
+ .post.is-revealed .pic>img{filter:brightness(.62)}
+}
+body.poster-scrolling .poster-play{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+body.poster-scrolling .post .pic>img{filter:none!important;transform:none!important}
+.poster-play:focus-visible{outline:3px solid var(--accent,#d7ff64);outline-offset:-5px}
+@media(prefers-reduced-motion:reduce){.poster-play,.post .pic>img{transition:none}}
