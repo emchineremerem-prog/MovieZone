@@ -1,0 +1,14 @@
+/* K-drama corner — isolated homepage section styling */
+.kdrama-row{margin:0 0 34px;padding:0}
+.kdrama-heading{display:flex;flex-direction:column;align-items:flex-start;gap:7px;margin:0 0 15px}
+.kdrama-kicker{color:#d9e0ec;font-size:clamp(11px,1.2vw,14px);font-weight:800;letter-spacing:.22em;line-height:1.2}
+.kdrama-title{display:flex;align-items:center;gap:13px;margin:0;color:#f4f6fb;font-size:clamp(28px,4vw,48px);font-weight:760;letter-spacing:-.045em;line-height:1.1}
+.kdrama-title::before{content:"";display:block;align-self:stretch;width:5px;min-height:1.12em;background:#dce4f1;border-radius:1px}
+.kdrama-row .rail{display:flex;gap:clamp(10px,1.4vw,17px);overflow-x:auto;overflow-y:hidden;padding:3px 3px 14px;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
+.kdrama-row .rail::-webkit-scrollbar{height:5px}
+.kdrama-row .rail::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:99px}
+.kdrama-row .rail>.post{flex:0 0 clamp(126px,15vw,190px);width:clamp(126px,15vw,190px);scroll-snap-align:start}
+.kdrama-row .rail .pic{aspect-ratio:2/3;border-radius:9px;overflow:hidden}
+.kdrama-row .rail .post>b{display:block;margin-top:8px;font-size:13px;line-height:1.35}
+@media(max-width:650px){.kdrama-row{margin-bottom:25px}.kdrama-heading{gap:6px;margin-bottom:11px;padding-inline:2px}.kdrama-title{font-size:clamp(27px,8vw,36px);gap:10px}.kdrama-title::before{width:4px}.kdrama-row .rail{gap:10px;padding-bottom:11px;scrollbar-width:none}.kdrama-row .rail::-webkit-scrollbar{display:none}.kdrama-row .rail>.post{flex-basis:clamp(112px,34vw,145px);width:clamp(112px,34vw,145px)}}
+@media(prefers-reduced-motion:reduce){.kdrama-row .rail{scroll-behavior:auto}}
