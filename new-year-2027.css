@@ -1,0 +1,33 @@
+/* MovieZone New Year 2027 celebration */
+:root{--ny-gold:#f6d77a;--ny-gold2:#d9a83e;--ny-ink:#08090d}
+.ny-banner{position:relative;isolation:isolate;overflow:hidden;margin:18px auto 26px;padding:clamp(24px,5vw,54px) clamp(18px,4vw,42px);max-width:1400px;border:1px solid rgba(246,215,122,.38);border-radius:20px;background:radial-gradient(ellipse at 85% 10%,rgba(246,215,122,.2),transparent 38%),linear-gradient(115deg,#08090d 0%,#17130c 52%,#090b12 100%);box-shadow:0 16px 50px rgba(0,0,0,.3),inset 0 0 40px rgba(246,215,122,.045);text-align:center}
+.ny-banner:before,.ny-banner:after{content:"✦";position:absolute;color:var(--ny-gold);opacity:.5;font-size:clamp(24px,4vw,44px);pointer-events:none}.ny-banner:before{left:7%;top:18%}.ny-banner:after{right:8%;bottom:16%}
+.ny-kicker{display:inline-flex;align-items:center;gap:8px;color:var(--ny-gold);font-size:11px;font-weight:900;letter-spacing:.22em;text-transform:uppercase}
+.ny-title{margin:12px 0 8px;color:#fff;font-size:clamp(34px,7vw,76px);font-weight:950;line-height:.98;letter-spacing:-.055em;text-shadow:0 3px 28px rgba(246,215,122,.2)}
+.ny-title span{background:linear-gradient(100deg,#fff4c9,#e8b84c 48%,#fff0b0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ny-subtitle{max-width:620px;margin:0 auto;color:#d5d0c5;font-size:clamp(13px,2vw,16px);line-height:1.6}
+.ny-countdown{display:flex;justify-content:center;gap:clamp(8px,2vw,18px);margin:25px auto 0}
+.ny-countdown div{min-width:clamp(62px,11vw,94px);padding:12px 9px;border:1px solid rgba(246,215,122,.28);border-radius:12px;background:rgba(0,0,0,.32);backdrop-filter:blur(8px)}
+.ny-countdown strong{display:block;color:#fff2c4;font-size:clamp(23px,4vw,36px);font-variant-numeric:tabular-nums;line-height:1.1}
+.ny-countdown small{display:block;margin-top:5px;color:#c6a75e;font-size:9px;font-weight:800;letter-spacing:.14em}
+.ny-banner .ny-cta{display:inline-flex;align-items:center;justify-content:center;margin-top:22px;padding:11px 20px;border:1px solid #f2d17b;border-radius:999px;background:linear-gradient(120deg,#f6df9b,#d6a43a);color:#171109;font-weight:900;text-decoration:none;box-shadow:0 5px 20px rgba(214,164,58,.2)}
+.ny-section{margin:26px 0 34px;padding:0 0 5px}
+.ny-section .ny-section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:0 0 13px}
+.ny-section-head h2{margin:0;color:#f5d783;font-size:clamp(19px,2.4vw,25px);letter-spacing:-.025em}
+.ny-section-head p{margin:4px 0 0;color:#a9a39a;font-size:12px}
+.ny-rail{display:flex;gap:14px;overflow-x:auto;padding:3px 2px 13px;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.ny-rail>.post{flex:0 0 clamp(126px,15vw,185px);width:clamp(126px,15vw,185px);scroll-snap-align:start}
+.ny-rail .pic{aspect-ratio:2/3;overflow:hidden;border-radius:10px}
+.ny-rail .pic img{width:100%;height:100%;object-fit:cover}
+.ny-rail .post>b{display:block;margin-top:8px;font-size:13px;line-height:1.35}
+.ny-loading{color:#aaa;font-size:13px;padding:12px}
+.ny-modal{position:fixed;inset:0;z-index:10020;display:none;place-items:center;padding:20px;background:rgba(0,0,0,.78);backdrop-filter:blur(8px)}
+.ny-modal.is-open{display:grid}
+.ny-modal-card{position:relative;width:min(100%,480px);padding:34px 24px 26px;border:1px solid rgba(246,215,122,.55);border-radius:20px;background:radial-gradient(ellipse at top,rgba(246,215,122,.18),transparent 60%),#101014;text-align:center;box-shadow:0 25px 90px #000}
+.ny-modal-card h2{margin:8px 0 10px;color:#ffe7a4;font-size:clamp(27px,6vw,40px);line-height:1.05}
+.ny-modal-card p{margin:0;color:#d4d0c7;line-height:1.65;font-size:14px}
+.ny-modal-close{position:absolute;top:10px;right:12px;width:36px;height:36px;border:1px solid #51452a;border-radius:50%;background:#1a1813;color:#fff;font-size:20px}
+.ny-modal-card .ny-cta{margin-top:20px}
+#nyFireworks{position:fixed;inset:0;z-index:10010;width:100%;height:100%;pointer-events:none}
+@media(max-width:600px){.ny-banner{margin:12px 12px 22px;border-radius:15px}.ny-countdown{gap:6px}.ny-countdown div{min-width:0;flex:1;padding:10px 5px}.ny-countdown strong{font-size:24px}.ny-section{padding-inline:12px}.ny-rail{gap:10px;scrollbar-width:none}.ny-rail::-webkit-scrollbar{display:none}.ny-rail>.post{flex-basis:clamp(112px,34vw,145px);width:clamp(112px,34vw,145px)}}
+@media(prefers-reduced-motion:reduce){.ny-banner *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
