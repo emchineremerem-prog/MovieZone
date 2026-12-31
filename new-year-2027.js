@@ -19,7 +19,7 @@ function popup(){
  let seen=false;try{seen=localStorage.getItem('mz_ny2027_greeting')==='1'}catch{}
  if(!seen){setTimeout(()=>{modal.classList.add('is-open');modal.setAttribute('aria-hidden','false');try{localStorage.setItem('mz_ny2027_greeting','1')}catch{}},1700)}
  const close=()=>{modal.classList.remove('is-open');modal.setAttribute('aria-hidden','true')};
- $('#nyGreetingClose')?.addEventListener('click',close);
+ $('#nyGreetingClose')?.addEventListener('click',close);\n $('#nyGreetingExplore')?.addEventListener('click',close);
  modal.addEventListener('click',e=>{if(e.target===modal)close()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 }
