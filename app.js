@@ -89,13 +89,10 @@ async function details(id,type,autoStart=false){
   const m=await api('/'+endpoint+'/'+id+'?language='+encodeURIComponent(lang())+'&append_to_response=videos,credits');
   addHistory(m,type);
   const n=name(m), videos=m.videos?.results||[], tr=videos.find(x=>x.site==='YouTube'&&x.type==='Trailer'&&x.official)||videos.find(x=>x.site==='YouTube'&&x.type==='Trailer')||videos.find(x=>x.site==='YouTube');
-  const cast=(m.credits?.cast||[]).slice(0,18), seasons=(m.seasons||[]).filter(s=>s.season_number>=0);
+  const cast=(m.credits?.cast||[]).slice(0,18);
   const backdrop=m.backdrop_path?IMG+'original'+m.backdrop_path:(m.poster_path?poster(m.poster_path):'');
-  const initialSeason=seasons.find(s=>s.season_number===1)||seasons.find(s=>s.episode_count>0)||seasons[0];
   $('#detailBarTitle').textContent=n;
-  const streamControls=tv
-   ? '<section class="detail-section stream-section"><h2>Watch series</h2><div class="stream-selectors"><label>Season<select id="seasonPicker" aria-label="Choose season">'+seasons.map(s=>'<option value="'+s.season_number+'" '+(initialSeason&&s.season_number===initialSeason.season_number?'selected':'')+'>Season '+s.season_number+'</option>').join('')+'</select></label><label>Episode<select id="episodePicker" aria-label="Choose episode" disabled><option>Loading episodes…</option></select></label></div><button class="btn" id="playEpisode" type="button">▶ Watch Full Episode</button><div class="stream-status" id="streamStatus" role="status">Choose a season and episode, then press Watch Full Episode.</div><div class="stream-frame"><div class="stream-loading" id="streamLoading" hidden>Loading player…</div><iframe id="streamFrame" title="'+esc(n)+' episode player" allowfullscreen allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="origin"></iframe></div></section>'
-   : '<section class="detail-section stream-section"><h2>Watch movie</h2><button class="btn" id="playMovie">▶ Watch Now</button><div class="stream-status" id="streamStatus" role="status">Ready to load the movie player.</div><div class="stream-frame"><div class="stream-loading" id="streamLoading" hidden>Loading player…</div><iframe id="streamFrame" title="'+esc(n)+' player" allowfullscreen allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="origin"></iframe></div></section>';
+  const streamControls='<section class="detail-section stream-section" id="watchOptions"><h2>Where to watch</h2><p class="stream-status" role="status">Checking official availability in Nigeria…</p><div class="watch-provider-list"></div></section>';
   $('#detailBody').innerHTML='<section class="detail-hero" style="--detail-backdrop:url(&quot;'+esc(backdrop)+'&quot;)"><div class="detail-shade"></div><div class="detail-copy"><h1>'+esc(n)+'</h1><div class="facts"><small>★ '+(m.vote_average?Number(m.vote_average).toFixed(1):'—')+'</small><small>'+(m.runtime?m.runtime+' min':(m.episode_run_time?.[0]?m.episode_run_time[0]+' min':''))+'</small></div><p class="detail-overview">'+esc(m.overview||'No synopsis available.')+'</p><p class="detail-genres">'+esc((m.genres||[]).map(g=>g.name).join(' · '))+'</p><div class="act"><button class="btn" id="detailSave">＋ My List</button>'+(tr?'<button class="ghost detail-trailer" id="playTrailer">▶ Watch trailer</button>':'<span class="note">No official trailer available.</span>')+'</div><div class="detail-action-bar" role="group" aria-label="Title actions">'+
    '<button type="button" data-detail-action="trailer" '+(!tr?'disabled':'')+'><span class="action-icon">▶</span><span>Trailer</span></button>'+
    '<button type="button" data-detail-action="subtitles"><span class="action-icon">CC</span><span>Subtitles</span></button>'+
@@ -124,17 +121,22 @@ async function details(id,type,autoStart=false){
    }
   };});
   $('#detailModal').showModal();
-  const frame=$('#streamFrame'), loading=$('#streamLoading'), status=$('#streamStatus');let loadTimer=null;
-  function setStream(url,label){if(!url){status.textContent='This title or episode is unavailable for playback.';return;}clearTimeout(loadTimer);loading.hidden=false;status.textContent='Loading '+label+'…';frame.src=url;loadTimer=setTimeout(()=>{if(!loading.hidden){loading.hidden=true;status.textContent='The player is taking too long to respond. The embed may be unavailable; please try again later.';}},20000);}
-  frame.addEventListener('load',()=>{clearTimeout(loadTimer);loading.hidden=true;status.textContent='Player loaded. If playback does not begin, this title may not be available from the provider.';});
-  frame.addEventListener('error',()=>{clearTimeout(loadTimer);loading.hidden=true;status.textContent='Unable to load this player. Please try another title or episode.';});
-  if(!tv){const movieUrl='https://embed.getanimate.tech/embed/movie/'+encodeURIComponent(String(m.id));$('#playMovie').onclick=()=>setStream(movieUrl,n);if(autoStart)setStream(movieUrl,n);}
-  else if(seasons.length&&initialSeason){
-   const seasonPicker=$('#seasonPicker'), episodePicker=$('#episodePicker');let episodes=[];
-   async function loadSeason(){const season=seasonPicker.value;episodePicker.disabled=true;episodePicker.innerHTML='<option value="">Loading episodes…</option>';status.textContent='Loading season '+season+'…';try{const data=await api('/tv/'+encodeURIComponent(String(m.id))+'/season/'+encodeURIComponent(String(season))+'?language='+encodeURIComponent(lang()));episodes=(data.episodes||[]).filter(ep=>Number.isInteger(Number(ep.episode_number))&&Number(ep.episode_number)>0);if(!episodes.length){episodePicker.innerHTML='<option value="">No episodes available</option>';status.textContent='No episodes are listed for this season.';return;}episodePicker.innerHTML=episodes.map(ep=>'<option value="'+ep.episode_number+'">'+ep.episode_number+'. '+esc(ep.name||('Episode '+ep.episode_number))+'</option>').join('');episodePicker.disabled=false;status.textContent='Episode ready. Press Watch Now to start playback.';}catch(err){episodePicker.innerHTML='<option value="">Episodes unavailable</option>';status.textContent='Could not load episodes: '+err.message;}}
-   function updateEpisode(){const episode=episodePicker.value;if(!episode)return;status.textContent='Episode selected. Press Watch Full Episode to start playback.';}
-   function startEpisode(){const episode=episodePicker.value,season=seasonPicker.value;if(!episode){status.textContent='Please choose an episode first.';return;}const ep=episodes.find(x=>String(x.episode_number)===String(episode));const label='Season '+season+', Episode '+episode+(ep?.name?' — '+ep.name:'');setStream('https://embed.getanimate.tech/embed/tv/'+encodeURIComponent(String(m.id))+'/'+encodeURIComponent(String(season))+'/'+encodeURIComponent(String(episode)),label);}
-   seasonPicker.onchange=()=>{frame.src='about:blank';loadSeason();};episodePicker.onchange=updateEpisode;$('#playEpisode').onclick=startEpisode;loadSeason();
+  const watchRegion='NG';
+  const providerBox=$('#watchOptions .watch-provider-list');
+  try{
+   const availability=await api('/'+endpoint+'/'+encodeURIComponent(String(m.id))+'/watch/providers');
+   const region=availability.results?.[watchRegion];
+   if(region?.link){
+    const providers=[...(region.flatrate||[]),...(region.free||[]),...(region.ads||[]),...(region.rent||[]),...(region.buy||[])];
+    const unique=[...new Map(providers.map(p=>[p.provider_id,p])).values()];
+    providerBox.innerHTML=unique.length?unique.map(p=>'<a class="watch-provider" href="'+esc(region.link)+'" target="_blank" rel="noopener noreferrer"><span>'+esc(p.provider_name)+'</span><small>Official availability ↗</small></a>').join(''):'<a class="btn" href="'+esc(region.link)+'" target="_blank" rel="noopener noreferrer">Where to watch ↗</a>';
+    $('#watchOptions .stream-status').textContent='Availability information for Nigeria. Select a service to continue through the official listing.';
+   }else{
+    $('#watchOptions .stream-status').textContent='No official streaming availability is currently listed for Nigeria. Check the title’s official availability page.';
+    providerBox.innerHTML='<span class="note">No providers listed for this region.</span>';
+   }
+  }catch(err){
+   $('#watchOptions .stream-status').textContent='Availability could not be checked right now. Please try again later.';
   }
  }catch(e){alert(e.message);}
 }
@@ -203,7 +205,7 @@ headerSearch.addEventListener('input',e=>{clearTimeout(state.timer);state.timer=
 headerSearch.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(state.timer);search(headerSearch.value.trim());}});
 $('#languageSelect').value=state.language;
 $('#languageSelect').addEventListener('change',e=>{state.language=e.target.value;localStorage.setItem('mz_language',state.language);headerSearch.value='';load();});
-$('#movieSort').onchange=e=>sort(e.target.value);
+$('#movieSort').onchange=e=>sort(e.target.value);\n$('#movieGenre').onchange=e=>{const id=e.target.value;if(!id){sort($('#movieSort').value);return;}api('/discover/movie?language='+encodeURIComponent(lang())+'&sort_by=popularity.desc&with_genres='+encodeURIComponent(id)+'&page=1').then(d=>grid('movieGrid',d.results)).catch(err=>error('movieGrid',err.message));};
 $('#heroTrailer').onclick=async()=>{
  if(!state.active)return;
  try{
@@ -212,7 +214,7 @@ $('#heroTrailer').onclick=async()=>{
   if(t)play(name(m),t.key);else alert('No trailer is available for this title.');
  }catch(e){alert(e.message);}
 };
-$('#heroWatchNow').onclick=()=>state.active&&details(state.active.id,'movie',true);
+$('#heroWatchNow').onclick=()=>state.active&&details(state.active.id,'movie');
 $('#heroSave').onclick=()=>state.active&&save(state.active,'movie');
 
 $('#closeSettings').onclick=()=>$('#settingsModal').close();$('#closeDetail').onclick=()=>$('#detailModal').close();$('#closeDetailAction').onclick=()=>$('#detailActionModal').close();$('#closePlayer').onclick=()=>{$('#trailerFrame').src='';$('#playerModal').close();};$('#playerModal').addEventListener('close',()=>$('#trailerFrame').src='');
