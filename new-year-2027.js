@@ -16,6 +16,5 @@ async function loadShelf(id,query){
   }).join('');
  }catch{rail.innerHTML='<p class="ny-loading">Could not load this collection right now.</p>'}
 }
-loadShelf('ny2026Rail','language=en-US&include_adult=false&sort_by=vote_average.desc&vote_count.gte=100&primary_release_date.gte=2026-01-01&primary_release_date.lte=2026-12-31&page=1');
-loadShelf('ny2027Rail','language=en-US&include_adult=false&sort_by=popularity.desc&primary_release_date.gte=2027-01-01&primary_release_date.lte=2027-12-31&page=1');
+loadShelf('ny2027Rail','language=en-US&include_adult=false&sort_by=popularity.desc&vote_count.gte=1&primary_release_date.gte=2027-01-01&primary_release_date.lte=2027-12-31&page=1');
 })();
