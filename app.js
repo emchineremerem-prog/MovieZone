@@ -1,6 +1,9 @@
 (()=>{'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const IMG='https://image.tmdb.org/t/p/';
+// Add entries only for films MovieZone owns, has licensed, or may legally show.
+// Example: { 'TMDB_ID': { url: 'https://your-domain.example/film.mp4', rightsConfirmed: true } }
+const LEGAL_FILM_SOURCES=Object.freeze({});
 const state={featured:[],active:null,timer:null,language:localStorage.getItem('mz_language')||'en-US'};
 const lang=()=>state.language;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -89,7 +92,7 @@ async function details(id,type,autoStart=false){
   const m=await api('/'+endpoint+'/'+id+'?language='+encodeURIComponent(lang())+'&append_to_response=videos,credits');
   addHistory(m,type);
   const n=name(m), videos=m.videos?.results||[], tr=videos.find(x=>x.site==='YouTube'&&x.type==='Trailer'&&x.official)||videos.find(x=>x.site==='YouTube'&&x.type==='Trailer')||videos.find(x=>x.site==='YouTube');
-  const cast=(m.credits?.cast||[]).slice(0,18);
+  const cast=(m.credits?.cast||[]).slice(0,18), seasons=(m.seasons||[]).filter(s=>s.season_number>=0);
   const backdrop=m.backdrop_path?IMG+'original'+m.backdrop_path:(m.poster_path?poster(m.poster_path):'');
   $('#detailBarTitle').textContent=n;
   const streamControls='<section class="detail-section stream-section" id="watchOptions"><h2>Where to watch</h2><p class="stream-status" role="status">Checking official availability in Nigeria…</p><div class="watch-provider-list"></div></section>';
@@ -99,6 +102,10 @@ async function details(id,type,autoStart=false){
    '<button type="button" data-detail-action="share"><span class="action-icon">↗</span><span>Share</span></button>'+
    '<button type="button" data-detail-action="details"><span class="action-icon">ⓘ</span><span>Details</span></button>'+
   '</div></div></section>'+streamControls+(cast.length?'<section class="detail-section"><h2>Cast</h2><div class="cast-rail">'+cast.map(x=>'<article class="cast-card">'+(x.profile_path?'<img loading="lazy" src="'+IMG+'w185'+esc(x.profile_path)+'" alt="'+esc(x.name)+'">':'<div class="cast-placeholder">✦</div>')+'<b>'+esc(x.name)+'</b><small>'+esc(x.character||'Cast')+'</small></article>').join('')+'</div></section>':'')+(tv&&!seasons.length?'<p class="note">Season information is unavailable for this series.</p>':'');
+  const legalFilm=(!tv&&LEGAL_FILM_SOURCES[String(m.id)])||null;
+  if(legalFilm?.rightsConfirmed===true&&typeof legalFilm.url==='string'&&legalFilm.url.startsWith('https://')){
+   $('#detailBody').insertAdjacentHTML('beforeend','<section class="detail-section legal-player-section"><h2>Watch on MovieZone</h2><p class="stream-status">This title is listed as owned, licensed, or legally free to show.</p><video controls playsinline preload="metadata" poster="'+esc(poster(m.poster_path))+'" src="'+esc(legalFilm.url)+'">Your browser does not support video playback.</video></section>');
+  }
   $('#detailSave').onclick=()=>save(m,type);if(tr)$('#playTrailer').onclick=()=>play(n,tr.key);
   $('#detailActionModal').querySelectorAll('[data-detail-action]').forEach(button=>{button.onclick=async()=>{
    const action=button.dataset.detailAction,title=$('#detailActionTitle'),body=$('#detailActionBody');
@@ -205,7 +212,8 @@ headerSearch.addEventListener('input',e=>{clearTimeout(state.timer);state.timer=
 headerSearch.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(state.timer);search(headerSearch.value.trim());}});
 $('#languageSelect').value=state.language;
 $('#languageSelect').addEventListener('change',e=>{state.language=e.target.value;localStorage.setItem('mz_language',state.language);headerSearch.value='';load();});
-$('#movieSort').onchange=e=>sort(e.target.value);\n$('#movieGenre').onchange=e=>{const id=e.target.value;if(!id){sort($('#movieSort').value);return;}api('/discover/movie?language='+encodeURIComponent(lang())+'&sort_by=popularity.desc&with_genres='+encodeURIComponent(id)+'&page=1').then(d=>grid('movieGrid',d.results)).catch(err=>error('movieGrid',err.message));};
+$('#movieSort').onchange=e=>sort(e.target.value);
+$('#movieGenre').onchange=e=>{const id=e.target.value;if(!id){sort($('#movieSort').value);return;}api('/discover/movie?language='+encodeURIComponent(lang())+'&sort_by=popularity.desc&with_genres='+encodeURIComponent(id)+'&page=1').then(d=>grid('movieGrid',d.results)).catch(err=>error('movieGrid',err.message));};
 $('#heroTrailer').onclick=async()=>{
  if(!state.active)return;
  try{
