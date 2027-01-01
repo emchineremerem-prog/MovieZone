@@ -714,3 +714,14 @@ body.poster-scrolling .post .pic>img{filter:none!important;transform:none!import
 #detailActionModal .action-detail-content p{color:#eee;line-height:1.7;white-space:pre-wrap}
 #detailActionModal .action-share-link{width:100%;padding:12px;color:#fff;background:#151515;border:1px solid #333;border-radius:8px}
 @media(max-width:650px){#detailModal .detail-action-bar{gap:6px;margin-top:16px}#detailModal .detail-action-bar button{min-height:58px;padding:7px 2px;font-size:11px;border-radius:8px}#detailModal .detail-action-bar .action-icon{font-size:16px}#detailActionModal .bar{gap:8px;padding:6px 10px}#detailActionModal .bar b{font-size:13px}#detailActionModal .action-modal-body{padding:18px 15px 48px}}
+
+
+/* Homepage placement: keep the featured thumbnails close to Best of 2026. */
+.hero .copy { bottom:clamp(24px,4vh,48px); }
+#nyCollections.ny-section { margin:8px 0 18px; }
+#nyCollections + .recently-row { margin-top:0; }
+@media(max-width:760px) {
+  .hero { height:calc(100svh - 135px); min-height:560px; max-height:740px; }
+  .hero .copy { bottom:22px; }
+  #nyCollections.ny-section { margin:6px 0 14px; }
+}
