@@ -110,6 +110,30 @@ async function details(id,type){
    '<button type="button" data-detail-action="share"><span class="action-icon">↗</span><span>Share</span></button>'+
    '<button type="button" data-detail-action="details"><span class="action-icon">ⓘ</span><span>Details</span></button>'+
   '</div></div></section>'+(canPlay?'<section class="detail-section legal-player-section"><h2>Play</h2><p class="stream-status">Authorized for viewing under '+esc(licensedSource.license)+'.</p><button type="button" class="btn" id="licensedPlayButton">▶ Play</button><div id="licensedPlayerMount" hidden></div></section>':'')+streamControls+(cast.length?'<section class="detail-section"><h2>Cast</h2><div class="cast-rail">'+cast.map(x=>'<article class="cast-card">'+(x.profile_path?'<img loading="lazy" src="'+IMG+'w185'+esc(x.profile_path)+'" alt="'+esc(x.name)+'">':'<div class="cast-placeholder">✦</div>')+'<b>'+esc(x.name)+'</b><small>'+esc(x.character||'Cast')+'</small></article>').join('')+'</div></section>':'')+(tv&&!seasons.length?'<p class="note">Season information is unavailable for this series.</p>':'');
+
+  // Only display official YouTube trailers or teasers returned by the correct TMDB endpoint.
+  let officialTrailer=null;
+  try {
+   const videoData=await api('/'+endpoint+'/'+encodeURIComponent(String(m.id))+'/videos?language='+encodeURIComponent(lang()));
+   officialTrailer=(videoData.results||[]).filter(v=>v.site==='YouTube'&&v.official===true&&v.key&&['Trailer','Teaser'].includes(v.type)).sort((a,b)=>(a.type==='Trailer'?0:1)-(b.type==='Trailer'?0:1))[0]||null;
+  } catch(e) { console.warn('Official trailer lookup failed:',e); }
+  if(officialTrailer){
+   const trailerSection=document.createElement('section');
+   trailerSection.className='detail-section trailer-section';
+   trailerSection.innerHTML='<h2>Official trailer</h2><button type="button" class="btn" id="watchTrailerButton">▶ Watch trailer</button><div class="trailer-player" id="trailerPlayer" hidden><div class="trailer-player-head"><strong>'+esc(officialTrailer.name||'Official trailer')+'</strong><button type="button" class="ghost" id="closeTrailerButton" aria-label="Close trailer">Close ✕</button></div><div class="trailer-frame-wrap"><iframe id="trailerFrame" title="Official YouTube trailer" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div>';
+   $('#watchOptions')?.before(trailerSection);
+   const player=trailerSection.querySelector('#trailerPlayer');
+   const frame=trailerSection.querySelector('#trailerFrame');
+   trailerSection.querySelector('#watchTrailerButton').addEventListener('click',()=>{
+    frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(officialTrailer.key)+'?autoplay=1&rel=0';
+    player.hidden=false;
+    player.scrollIntoView({behavior:'smooth',block:'nearest'});
+   });
+   trailerSection.querySelector('#closeTrailerButton').addEventListener('click',()=>{
+    frame.src='';
+    player.hidden=true;
+   });
+  }
   $('#detailSave').onclick=()=>save(m,type);
    if(canPlay)$('#licensedPlayButton').onclick=()=>mountLicensedPlayer(licensedSource);
   $('#detailActionModal').querySelectorAll('[data-detail-action]').forEach(button=>{button.onclick=async()=>{
@@ -143,7 +167,7 @@ async function details(id,type){
     $('#watchOptions .stream-status').textContent='Availability information for Nigeria. Select a service to continue through the official listing.';
    }else{
     $('#watchOptions .stream-status').textContent='No official streaming availability is currently listed for Nigeria. Check the title’s official availability page.';
-    providerBox.innerHTML='<span class="note">No providers listed for this region.</span>';
+    providerBox.replaceChildren();
    }
   }catch(err){
    $('#watchOptions .stream-status').textContent='Availability could not be checked right now. Please try again later.';
