@@ -725,3 +725,16 @@ body.poster-scrolling .post .pic>img{filter:none!important;transform:none!import
   .hero .copy { bottom:22px; }
   #nyCollections.ny-section { margin:6px 0 14px; }
 }
+
+
+/* Official availability links and genre filtering */
+.watch-provider-list { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+.watch-provider { display:flex; flex-direction:column; gap:3px; min-width:150px; padding:13px 16px; border:1px solid var(--line); border-radius:10px; background:#111; }
+.watch-provider:hover { border-color:rgba(255,255,255,.65); background:#191919; }
+.watch-provider span { font-weight:650; }
+.watch-provider small { font-size:11px; }
+#watchOptions .stream-status { color:var(--soft); margin-top:8px; }
+@media(max-width:760px) {
+ .watch-provider-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .watch-provider { min-width:0; padding:12px; }
+}
