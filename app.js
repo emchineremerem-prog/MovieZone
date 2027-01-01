@@ -91,7 +91,7 @@ async function details(id,type,autoStart=false){
   const tv=type==='tv', endpoint=tv?'tv':'movie';
   const m=await api('/'+endpoint+'/'+id+'?language='+encodeURIComponent(lang())+'&append_to_response=videos,credits');
   addHistory(m,type);
-  const n=name(m), videos=m.videos?.results||[], tr=videos.find(x=>x.site==='YouTube'&&x.type==='Trailer'&&x.official)||videos.find(x=>x.site==='YouTube'&&x.type==='Trailer')||videos.find(x=>x.site==='YouTube');
+  const n=name(m), videos=m.videos?.results||[], tr=videos.find(x=>x.site==='YouTube'&&x.type==='Trailer'&&x.official);
   const cast=(m.credits?.cast||[]).slice(0,18), seasons=(m.seasons||[]).filter(s=>s.season_number>=0);
   const backdrop=m.backdrop_path?IMG+'original'+m.backdrop_path:(m.poster_path?poster(m.poster_path):'');
   $('#detailBarTitle').textContent=n;
@@ -218,7 +218,7 @@ $('#heroTrailer').onclick=async()=>{
  if(!state.active)return;
  try{
   const m=await api('/movie/'+state.active.id+'?language='+encodeURIComponent(lang())+'&append_to_response=videos');
-  const v=m.videos?.results||[],t=v.find(x=>x.site==='YouTube'&&x.type==='Trailer'&&x.official)||v.find(x=>x.site==='YouTube'&&x.type==='Trailer')||v.find(x=>x.site==='YouTube');
+  const v=m.videos?.results||[],t=v.find(x=>x.site==='YouTube'&&x.type==='Trailer'&&x.official);
   if(t)play(name(m),t.key);else alert('No trailer is available for this title.');
  }catch(e){alert(e.message);}
 };
