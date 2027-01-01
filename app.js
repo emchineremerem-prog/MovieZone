@@ -1,6 +1,7 @@
 (()=>{'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const IMG='https://image.tmdb.org/t/p/';
+const FREE_MOVIE_SOURCES=Object.freeze({'big-buck-bunny':Object.freeze({type:'file',url:'https://upload.wikimedia.org/wikipedia/commons/8/88/Big_Buck_Bunny_alt.webm',license:'Creative Commons Attribution 3.0 Unported (CC BY 3.0)',rightsConfirmed:true,credit:'© copyright 2008, Blender Foundation / www.bigbuckbunny.org',source:'https://commons.wikimedia.org/wiki/File:Big_Buck_Bunny_alt.webm'})});
 const state={featured:[],active:null,timer:null,language:localStorage.getItem('mz_language')||'en-US'};
 const lang=()=>state.language;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -8,7 +9,7 @@ const poster=p=>p?IMG+'w500'+p:'';
 const name=m=>m.title||m.name||'Untitled';
 const year=m=>(m.release_date||m.first_air_date||'').slice(0,4)||'TBA';
 $('#year').textContent=new Date().getFullYear();
-async function api(path){const r=await fetch('/api/tmdb'+path,{headers:{Accept:'application/json'}});if(!r.ok){let message='TMDB request failed ('+r.status+'). Please try again.';try{const body=await r.json();message=body.error||body.status_message||message;}catch{}throw Error(message);}return r.json();}
+async function api(path){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),12000);let r;try{r=await fetch('/api/tmdb'+path,{headers:{Accept:'application/json'},signal:controller.signal});}catch(e){if(e?.name==='AbortError')throw Error('TMDB request timed out after 12 seconds. Please refresh and try again.');throw Error('Could not reach the MovieZone TMDB service. Check your connection and try again.');}finally{clearTimeout(timer);}if(!r.ok){let message='TMDB request failed ('+r.status+'). Please try again.';try{const body=await r.json();message=body.error||body.status_message||message;}catch{}throw Error(message);}return r.json();}
 function error(id,msg){const e=$('#'+id);if(e)e.innerHTML='<p class="note">'+esc(msg)+'</p>';}
 function card(m,type='movie'){const image=type==='person'?m.profile_path:m.poster_path;const meta=type==='person'?(m.known_for_department||'Person'):'★ '+(m.vote_average?Number(m.vote_average).toFixed(1):'—');const date=type==='person'?(m.known_for||[]).slice(0,2).map(x=>x.title||x.name).filter(Boolean).join(' · '):year(m);return '<article class="post" role="button" tabindex="0" data-id="'+m.id+'" data-type="'+type+'" aria-label="View '+esc(name(m))+'"><div class="pic">'+(poster(image)?'<img loading="lazy" src="'+poster(image)+'" alt="'+esc(name(m))+'">':'<i>No image</i>')+'<div class="facts"><small class="rate">'+esc(meta)+'</small><small>'+esc(date||'')+'</small></div>'+'</div><b>'+esc(name(m))+'</b></article>';}
 function grid(id,items,type='movie'){const e=$('#'+id);if(e)e.innerHTML=items?.length?items.map(m=>card(m,type)).join(''):'<p class="note">No titles found.</p>';}
@@ -98,8 +99,8 @@ async function loadLicensedPlayback(type,id){
   status.textContent='Playback availability could not be checked. Official viewing options are listed below.';
  }
 }
-function mountLicensedPlayer(source){
- const mount=$('#licensedPlayerMount');if(!mount||!source)return;
+function mountLicensedPlayer(source,targetSelector='#licensedPlayerMount'){
+ const mount=$(targetSelector);if(!mount||!source)return;
  mount.hidden=false;
  const close=document.createElement('button');close.type='button';close.className='ghost';close.textContent='Close player';close.addEventListener('click',()=>{mount.replaceChildren();mount.hidden=true;});
  if(source.type==='cloudflare_stream'&&typeof source.playbackId==='string'){
@@ -253,6 +254,8 @@ async function filterByProvider(type,id){
 }
 async function genre(id){try{const d=await api('/discover/movie?language='+encodeURIComponent(lang())+'&sort_by=popularity.desc&with_genres='+id);grid('genreGrid',d.results);}catch(e){error('genreGrid',e.message);}}
 document.addEventListener('click',e=>{
+ const freePlay=e.target.closest('[data-free-play]');
+ if(freePlay){const source=FREE_MOVIE_SOURCES[freePlay.dataset.freePlay];if(source?.rightsConfirmed===true&&source.license)mountLicensedPlayer(source,'#freeMoviePlayerMount');return;}
  const provider=e.target.closest('[data-provider]');
  if(provider){const group=provider.closest('[data-provider-group]');if(group){filterByProvider(group.dataset.providerGroup,provider.dataset.provider);}return;}
  const recentAdd=e.target.closest('[data-recent-add]');
