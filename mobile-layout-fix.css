@@ -1,0 +1,82 @@
+/* Mobile viewport containment and horizontal-rail isolation */
+html, body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+body { min-width: 0; }
+#home, main, .homepage-shelves, .shelves, .page, .row, .ny-section,
+.streaming-section, footer {
+  min-width: 0;
+  max-width: 100%;
+}
+main, #home { width: 100%; }
+img, video, iframe { max-width: 100%; }
+.rail, .ny-rail, .stream-services, .cast-rail {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+}
+.rail > *, .ny-rail > *, .stream-services > *, .cast-rail > * { flex-shrink: 0; }
+@media (max-width: 760px) {
+  .ny-banner {
+    width: calc(100% - 24px);
+    max-width: calc(100% - 24px);
+    min-width: 0;
+    margin: 12px 12px 22px;
+    padding: 24px 16px;
+    overflow: hidden;
+  }
+  .ny-title {
+    max-width: 100%;
+    font-size: clamp(30px, 9vw, 48px);
+    line-height: 1.05;
+    overflow-wrap: anywhere;
+  }
+  .ny-subtitle {
+    width: 100%;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .ny-countdown { width: 100%; max-width: 100%; }
+  .ny-countdown > div { min-width: 0; flex: 1 1 0; }
+  .ny-section, .ny-section-head { min-width: 0; max-width: 100%; }
+  .ny-section-head { align-items: flex-start; }
+  .ny-section-head > div { min-width: 0; }
+  .tabs {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: space-around;
+    padding-left: max(4px, env(safe-area-inset-left));
+    padding-right: max(4px, env(safe-area-inset-right));
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+  .tabs a {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+    white-space: nowrap;
+    font-size: clamp(9px, 2.6vw, 11px);
+  }
+  .tabs a svg { width: 20px; height: 20px; }
+  body { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+  footer { padding-bottom: 24px; }
+}
+@media (max-width: 380px) {
+  .tabs { padding-left: 2px; padding-right: 2px; }
+  .tabs a { font-size: 9px; gap: 1px; }
+  .tabs a svg { width: 18px; height: 18px; }
+  .ny-countdown strong { font-size: clamp(18px, 6vw, 23px); }
+}
