@@ -103,7 +103,7 @@ function mountLicensedPlayer(source){
  mount.hidden=false;
  const close=document.createElement('button');close.type='button';close.className='ghost';close.textContent='Close player';close.addEventListener('click',()=>{mount.replaceChildren();mount.hidden=true;});
  if(source.type==='cloudflare_stream'&&typeof source.playbackId==='string'){
-  const frame=document.createElement('iframe');frame.className='moviezone-stream-frame';frame.title='Authorised full-length video';frame.allow='accelerometer; autoplay; encrypted-media; picture-in-picture';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';frame.src='https://iframe.videodelivery.net/'+encodeURIComponent(source.playbackId);
+  const frame=document.createElement('iframe');frame.className='moviezone-stream-frame';frame.title='Authorised full-length video';frame.allow='accelerometer; autoplay; encrypted-media; picture-in-picture';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';frame.style.cssText='display:block;width:100%;aspect-ratio:16/9;min-height:240px;border:0;border-radius:12px;background:#000';frame.src='https://iframe.videodelivery.net/'+encodeURIComponent(source.playbackId);
   mount.replaceChildren(close,frame);return;
  }
  if(source.type==='file'&&typeof source.url==='string'&&/^https:\/\//i.test(source.url)){
