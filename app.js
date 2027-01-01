@@ -1,10 +1,6 @@
 (()=>{'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const IMG='https://image.tmdb.org/t/p/';
-// Add only movies MovieZone has documented streaming/display rights for.
-// Example: '12345': { url: 'https://media.example.com/film.mp4', license: 'CC BY 4.0', rightsConfirmed: true }
-// Leave empty until you have an authorized direct HTTPS video URL.
-const LEGAL_FILM_SOURCES=Object.freeze({});
 const state={featured:[],active:null,timer:null,language:localStorage.getItem('mz_language')||'en-US'};
 const lang=()=>state.language;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -84,11 +80,38 @@ async function load(){
   error('top10Rail',loadError);error('latestRail',loadError);error('fansRail',loadError);error('movieGrid',loadError);
  }
 }
+async function loadLicensedPlayback(type,id){
+ const status=$('#playbackStatus'),button=$('#licensedPlayButton');
+ if(!status||!button)return;
+ status.textContent='Checking for an authorised full-length video source…';
+ try{
+  const response=await fetch('/api/playback/'+encodeURIComponent(type)+'/'+encodeURIComponent(String(id)),{headers:{Accept:'application/json'}});
+  const source=await response.json().catch(()=>({}));
+  if(!response.ok||source.rightsConfirmed!==true||!source.license){
+   status.textContent='No authorised full-length video source is configured for this title yet. Use the official viewing options below.';
+   return;
+  }
+  status.textContent='Authorised source available under '+source.license+'.';
+  button.hidden=false;
+  button.onclick=()=>mountLicensedPlayer(source);
+ }catch(e){
+  status.textContent='Playback availability could not be checked. Official viewing options are listed below.';
+ }
+}
 function mountLicensedPlayer(source){
  const mount=$('#licensedPlayerMount');if(!mount||!source)return;
- const video=document.createElement('video');video.className='moviezone-video';video.controls=true;video.playsInline=true;video.preload='metadata';video.setAttribute('playsinline','');video.setAttribute('aria-label','Authorized movie video player');video.src=source.url;
- video.addEventListener('error',()=>{const note=document.createElement('p');note.className='note';note.textContent='This video could not be loaded. Please try again later.';mount.append(note);},{once:true});
- mount.hidden=false;mount.replaceChildren(video);const result=video.play();if(result&&typeof result.catch==='function')result.catch(()=>{});
+ mount.hidden=false;
+ const close=document.createElement('button');close.type='button';close.className='ghost';close.textContent='Close player';close.addEventListener('click',()=>{mount.replaceChildren();mount.hidden=true;});
+ if(source.type==='cloudflare_stream'&&typeof source.playbackId==='string'){
+  const frame=document.createElement('iframe');frame.className='moviezone-stream-frame';frame.title='Authorised full-length video';frame.allow='accelerometer; autoplay; encrypted-media; picture-in-picture';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';frame.src='https://iframe.videodelivery.net/'+encodeURIComponent(source.playbackId);
+  mount.replaceChildren(close,frame);return;
+ }
+ if(source.type==='file'&&typeof source.url==='string'&&/^https:\/\//i.test(source.url)){
+  const video=document.createElement('video');video.className='moviezone-video';video.controls=true;video.playsInline=true;video.preload='metadata';video.setAttribute('playsinline','');video.setAttribute('aria-label','Authorised movie video player');video.src=source.url;
+  video.addEventListener('error',()=>{const note=document.createElement('p');note.className='note';note.textContent='This video could not be loaded. Check the video URL, host permissions and supported format.';mount.append(note);},{once:true});
+  mount.replaceChildren(close,video);const result=video.play();if(result&&typeof result.catch==='function')result.catch(()=>{});return;
+ }
+ const note=document.createElement('p');note.className='note';note.textContent='The configured playback source is not supported.';mount.replaceChildren(close,note);
 }
 async function details(id,type){
  try{
@@ -103,18 +126,17 @@ async function details(id,type){
   const m=await api('/'+endpoint+'/'+id+'?language='+encodeURIComponent(lang())+'&append_to_response=credits');
   addHistory(m,type);
   const n=name(m);
-   const licensedSource=!tv?LEGAL_FILM_SOURCES[String(m.id)]:null;
-   const canPlay=!!licensedSource&&licensedSource.rightsConfirmed===true&&typeof licensedSource.url==='string'&&/^https:\/\//i.test(licensedSource.url)&&typeof licensedSource.license==='string'&&licensedSource.license.trim().length>0;
   const cast=(m.credits?.cast||[]).slice(0,18), seasons=(m.seasons||[]).filter(s=>s.season_number>=0);
   const backdrop=m.backdrop_path?IMG+'original'+m.backdrop_path:(m.poster_path?poster(m.poster_path):'');
   $('#detailBarTitle').textContent=n;
+  const playbackControls='<section class="detail-section legal-player-section" id="playbackOptions"><h2>Watch on MovieZone</h2><p class="stream-status" id="playbackStatus" role="status">Checking authorised playback availability…</p><button type="button" class="btn" id="licensedPlayButton" hidden>▶ Play</button><div id="licensedPlayerMount" hidden></div></section>';
   const streamControls='<section class="detail-section stream-section" id="watchOptions"><h2>Where to watch</h2><p class="stream-status" role="status">Checking official availability in Nigeria…</p><div class="watch-provider-list"></div></section>';
   $('#detailBody').innerHTML='<section class="detail-hero" style="--detail-backdrop:url(&quot;'+esc(backdrop)+'&quot;)"><div class="detail-shade"></div><div class="detail-copy"><h1>'+esc(n)+'</h1><div class="facts"><small>★ '+(m.vote_average?Number(m.vote_average).toFixed(1):'—')+'</small><small>'+(m.runtime?m.runtime+' min':(m.episode_run_time?.[0]?m.episode_run_time[0]+' min':''))+'</small></div><p class="detail-overview">'+esc(m.overview||'No synopsis available.')+'</p><p class="detail-genres">'+esc((m.genres||[]).map(g=>g.name).join(' · '))+'</p><div class="act"><button class="btn" id="detailSave">＋ My List</button>'+''+'</div><div class="detail-action-bar" role="group" aria-label="Title actions">'+
    
    '<button type="button" data-detail-action="subtitles"><span class="action-icon">CC</span><span>Subtitles</span></button>'+
    '<button type="button" data-detail-action="share"><span class="action-icon">↗</span><span>Share</span></button>'+
    '<button type="button" data-detail-action="details"><span class="action-icon">ⓘ</span><span>Details</span></button>'+
-  '</div></div></section>'+(canPlay?'<section class="detail-section legal-player-section"><h2>Play</h2><p class="stream-status">Authorized for viewing under '+esc(licensedSource.license)+'.</p><button type="button" class="btn" id="licensedPlayButton">▶ Play</button><div id="licensedPlayerMount" hidden></div></section>':'')+streamControls+(cast.length?'<section class="detail-section"><h2>Cast</h2><div class="cast-rail">'+cast.map(x=>'<article class="cast-card">'+(x.profile_path?'<img loading="lazy" src="'+IMG+'w185'+esc(x.profile_path)+'" alt="'+esc(x.name)+'">':'<div class="cast-placeholder">✦</div>')+'<b>'+esc(x.name)+'</b><small>'+esc(x.character||'Cast')+'</small></article>').join('')+'</div></section>':'')+(tv&&!seasons.length?'<p class="note">Season information is unavailable for this series.</p>':'');
+  '</div></div></section>'+playbackControls+streamControls+(cast.length?'<section class="detail-section"><h2>Cast</h2><div class="cast-rail">'+cast.map(x=>'<article class="cast-card">'+(x.profile_path?'<img loading="lazy" src="'+IMG+'w185'+esc(x.profile_path)+'" alt="'+esc(x.name)+'">':'<div class="cast-placeholder">✦</div>')+'<b>'+esc(x.name)+'</b><small>'+esc(x.character||'Cast')+'</small></article>').join('')+'</div></section>':'')+(tv&&!seasons.length?'<p class="note">Season information is unavailable for this series.</p>':'');
 
   // Only display official YouTube trailers or teasers returned by the correct TMDB endpoint.
   let officialTrailer=null;
@@ -140,7 +162,6 @@ async function details(id,type){
    });
   }
   $('#detailSave').onclick=()=>save(m,type);
-   if(canPlay)$('#licensedPlayButton').onclick=()=>mountLicensedPlayer(licensedSource);
   $('#detailActionModal').querySelectorAll('[data-detail-action]').forEach(button=>{button.onclick=async()=>{
    const action=button.dataset.detailAction,title=$('#detailActionTitle'),body=$('#detailActionBody');if(action==='share'){
     const url=new URL(location.href);url.search='?title='+encodeURIComponent(type+':'+id);
@@ -160,6 +181,7 @@ async function details(id,type){
    }
   };});
   $('#detailModal').showModal();
+  loadLicensedPlayback(endpoint,id);
   const watchRegion='NG';
   const providerBox=$('#watchOptions .watch-provider-list');
   try{
