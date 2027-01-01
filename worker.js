@@ -66,35 +66,14 @@ export default {
     // All non-API requests (homepage, CSS, and JavaScript) come from the
     // Worker Static Assets binding configured in wrangler.jsonc.
     if (!env.ASSETS) return json({ error: "MovieZone static assets are not configured." }, 500);
+    // Serve the static asset exactly as uploaded. Do not rewrite app.js or
+    // inject page CSS here: the client-side player must reach the browser intact.
     const assetResponse = await env.ASSETS.fetch(request);
     const assetHeaders = new Headers(assetResponse.headers);
     assetHeaders.delete("content-length");
     assetHeaders.delete("content-encoding");
     assetHeaders.delete("etag");
     const contentType = assetHeaders.get("content-type") || "";
-    const assetPath = url.pathname;
-
-    // MovieZone is catalogue-only: block embedded movie/trailer playback.
-    if (assetPath === "/app.js" && assetResponse.ok) {
-      let source = await assetResponse.text();
-      source = source.replace(
-        "function play(name,key){$('#playerTitle').textContent=name+' — Trailer';$('#trailerFrame').src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(key)+'?autoplay=1&rel=0';$('#openYoutube').onclick=()=>window.open('https://www.youtube.com/watch?v='+encodeURIComponent(key),'_blank','noopener');$('#playerModal').showModal();}",
-        "function play(){return;}"
-      );
-      source = source.replace(
-        /  const legalFilm=\(!tv&&LEGAL_FILM_SOURCES\[String\(m\.id\)\]\)\|\|null;[\s\S]*?\n  }\n/,
-        ""
-      );
-      return new Response(source, {status: assetResponse.status, headers: assetHeaders});
-    }
-    if (assetPath === "/" || assetPath === "/index.html") {
-      let page = await assetResponse.text();
-      page = page.replace(
-        "</head>",
-        '<style>#heroTrailer,.detail-trailer,.poster-play,[data-detail-action="trailer"],#playerModal{display:none!important}</style></head>'
-      );
-      return new Response(page, {status: assetResponse.status, headers: assetHeaders});
-    }
     const mediaType = contentType.split(";")[0].trim().toLowerCase();
     const isText = mediaType.startsWith("text/") ||
       mediaType === "application/javascript" ||
