@@ -212,5 +212,5 @@ $('#heroSave').onclick=()=>state.active&&save(state.active,'movie');
 $('#closeSettings').onclick=()=>$('#settingsModal').close();$('#closeDetail').onclick=()=>$('#detailModal').close();$('#closeDetailAction').onclick=()=>$('#detailActionModal').close();$('#closePlayer').onclick=()=>{$('#trailerFrame').src='';$('#playerModal').close();};$('#playerModal').addEventListener('close',()=>$('#trailerFrame').src='');
 renderSaved();renderHistory();initProviderFilters();load();
 const sharedTitle=new URLSearchParams(location.search).get('title');
-if(sharedTitle){const match=sharedTitle.match(/^(movie|tv):(\\d+)$/);if(match)details(match[2],match[1]);}
+if(sharedTitle){const match=sharedTitle.match(/^(movie|tv):(\d+)$/);if(match)details(match[2],match[1]);}
 })();
