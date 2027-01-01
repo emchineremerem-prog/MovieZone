@@ -20,7 +20,7 @@ export default {
     // Authorised full-length playback sources are configured as JSON in the
     // LEGAL_FILM_SOURCES Worker secret. Keys use "movie:<TMDB id>" or
     // "tv:<TMDB id>". Never infer streaming rights from TMDB metadata.
-    const playbackMatch = url.pathname.match(/^\\/api\\/playback\\/(movie|tv)\\/(\\d+)$/);
+    const playbackMatch = url.pathname.match(/^\/api\/playback\/(movie|tv)\/(\d+)$/);
     if (playbackMatch) {
       if (request.method !== "GET") {
         return json({ error: "Method not allowed." }, 405, { allow: "GET" });
