@@ -10,7 +10,7 @@ const year=m=>(m.release_date||m.first_air_date||'').slice(0,4)||'TBA';
 $('#year').textContent=new Date().getFullYear();
 async function api(path){const r=await fetch('/api/tmdb'+path,{headers:{Accept:'application/json'}});if(!r.ok){let message='TMDB request failed ('+r.status+'). Please try again.';try{const body=await r.json();message=body.error||body.status_message||message;}catch{}throw Error(message);}return r.json();}
 function error(id,msg){const e=$('#'+id);if(e)e.innerHTML='<p class="note">'+esc(msg)+'</p>';}
-function card(m,type='movie'){return '<article class="post" role="button" tabindex="0" data-id="'+m.id+'" data-type="'+type+'" aria-label="View '+esc(name(m))+'"><div class="pic">'+(poster(m.poster_path)?'<img loading="lazy" src="'+poster(m.poster_path)+'" alt="'+esc(name(m))+'">':'<i>No poster</i>')+'<div class="facts"><small class="rate">★ '+(m.vote_average?Number(m.vote_average).toFixed(1):'—')+'</small><small>'+year(m)+'</small></div><button class="poster-play" type="button" aria-label="Play '+esc(name(m))+'"><span aria-hidden="true">▶</span></button></div><b>'+esc(name(m))+'</b></article>';}
+function card(m,type='movie'){const image=type==='person'?m.profile_path:m.poster_path;const meta=type==='person'?(m.known_for_department||'Person'):'★ '+(m.vote_average?Number(m.vote_average).toFixed(1):'—');const date=type==='person'?(m.known_for||[]).slice(0,2).map(x=>x.title||x.name).filter(Boolean).join(' · '):year(m);return '<article class="post" role="button" tabindex="0" data-id="'+m.id+'" data-type="'+type+'" aria-label="View '+esc(name(m))+'"><div class="pic">'+(poster(image)?'<img loading="lazy" src="'+poster(image)+'" alt="'+esc(name(m))+'">':'<i>No image</i>')+'<div class="facts"><small class="rate">'+esc(meta)+'</small><small>'+esc(date||'')+'</small></div>'+(type==='person'?'':'<button class="poster-play" type="button" aria-label="Play '+esc(name(m))+'"><span aria-hidden="true">▶</span></button>')+'</div><b>'+esc(name(m))+'</b></article>';}
 function grid(id,items,type='movie'){const e=$('#'+id);if(e)e.innerHTML=items?.length?items.map(m=>card(m,type)).join(''):'<p class="note">No titles found.</p>';}
 function rail(id,items,type='movie'){grid(id,items,type);}
 function saved(){try{return JSON.parse(localStorage.getItem('mz_watchlist')||'[]')}catch{return [];}}
@@ -78,6 +78,13 @@ async function load(){
 function play(name,key){$('#playerTitle').textContent=name+' — Trailer';$('#trailerFrame').src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(key)+'?autoplay=1&rel=0';$('#openYoutube').onclick=()=>window.open('https://www.youtube.com/watch?v='+encodeURIComponent(key),'_blank','noopener');$('#playerModal').showModal();}
 async function details(id,type,autoStart=false){
  try{
+  if(type==='person'){
+   const person=await api('/person/'+encodeURIComponent(String(id))+'?language='+encodeURIComponent(lang())+'&append_to_response=combined_credits');
+   const known=(person.combined_credits?.cast||[]).slice(0,12);
+   $('#detailBarTitle').textContent=person.name||'Person';
+   $('#detailBody').innerHTML='<section class="detail-hero" style="--detail-backdrop:url(&quot;'+esc(person.profile_path?IMG+'w500'+person.profile_path:'')+'&quot;)"><div class="detail-shade"></div><div class="detail-copy"><h1>'+esc(person.name||'Person')+'</h1><div class="facts"><small>'+esc(person.known_for_department||'Person')+'</small><small>'+esc(person.place_of_birth||'')+'</small></div><p class="detail-overview">'+esc(person.biography||'Biography not available.')+'</p></div></section>'+(known.length?'<section class="detail-section"><h2>Known for</h2><div class="cast-rail">'+known.map(x=>'<article class="cast-card">'+(x.poster_path?'<img loading="lazy" src="'+IMG+'w185'+esc(x.poster_path)+'" alt="'+esc(name(x))+'">':'<div class="cast-placeholder">✦</div>')+'<b>'+esc(name(x))+'</b><small>'+esc(x.media_type==='tv'?'Series':'Movie')+'</small></article>').join('')+'</div></section>':'');
+   $('#detailModal').showModal();return;
+  }
   const tv=type==='tv', endpoint=tv?'tv':'movie';
   const m=await api('/'+endpoint+'/'+id+'?language='+encodeURIComponent(lang())+'&append_to_response=videos,credits');
   addHistory(m,type);
@@ -131,7 +138,7 @@ async function details(id,type,autoStart=false){
   }
  }catch(e){alert(e.message);}
 }
-async function search(q){if(!q){load();return;}try{const d=await api('/search/multi?language='+encodeURIComponent(lang())+'&include_adult=false&query='+encodeURIComponent(q)),a=(d.results||[]).filter(x=>['movie','tv'].includes(x.media_type));grid('movieGrid',a);$$('#movieGrid .post').forEach(e=>{const m=a.find(x=>String(x.id)===e.dataset.id);if(m)e.dataset.type=m.media_type;});$('#movies').scrollIntoView({behavior:'smooth'});}catch(e){error('movieGrid',e.message);}}
+async function search(q){if(!q){load();return;}try{const d=await api('/search/multi?language='+encodeURIComponent(lang())+'&include_adult=false&query='+encodeURIComponent(q)),a=(d.results||[]).filter(x=>['movie','tv','person'].includes(x.media_type));grid('movieGrid',a);$('#movieGrid .post').forEach(e=>{const m=a.find(x=>String(x.id)===e.dataset.id);if(m)e.dataset.type=m.media_type;});$('#movies').scrollIntoView({behavior:'smooth'});}catch(e){error('movieGrid',e.message);}}
 async function sort(v){try{const d=await api((v==='popular'?'/movie/popular':'/movie/'+v)+'?language='+encodeURIComponent(lang())+'&page=1');grid('movieGrid',d.results);}catch(e){error('movieGrid',e.message);}}
 
 const US_STREAMING_SERVICES=[
