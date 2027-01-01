@@ -199,11 +199,10 @@ document.addEventListener('click',e=>{
 let posterScrollTimer;let posterScrollActive=false;function hidePosterPlayDuringScroll(){posterScrollActive=true;document.body.classList.add('poster-scrolling');$('.post.is-revealed').forEach(p=>p.classList.remove('is-revealed'));clearTimeout(posterScrollTimer);posterScrollTimer=setTimeout(()=>{posterScrollActive=false;document.body.classList.remove('poster-scrolling');},450);}window.addEventListener('scroll',hidePosterPlayDuringScroll,{passive:true});document.addEventListener('touchmove',hidePosterPlayDuringScroll,{passive:true});
 document.addEventListener('keydown',e=>{const p=e.target.closest('.post');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();details(p.dataset.id,p.dataset.type||'movie');}});
 const headerSearch=$('#headerSearch');
-headerSearch.addEventListener('input',e=>{const value=e.target.value;const legacySearch=$('#q');if(legacySearch)legacySearch.value=value;clearTimeout(state.timer);state.timer=setTimeout(()=>search(value.trim()),350);});
-headerSearch.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search(headerSearch.value.trim());const legacySearch=$('#q');if(legacySearch)legacySearch.value=headerSearch.value;}});
+headerSearch.addEventListener('input',e=>{clearTimeout(state.timer);state.timer=setTimeout(()=>search(e.target.value.trim()),350);});
+headerSearch.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(state.timer);search(headerSearch.value.trim());}});
 $('#languageSelect').value=state.language;
-$('#languageSelect').addEventListener('change',e=>{state.language=e.target.value;localStorage.setItem('mz_language',state.language);$('#headerSearch').value='';if($('#q'))$('#q').value='';load();});
-if($('#q'))$('#q').addEventListener('input',e=>{clearTimeout(state.timer);const q=e.target.value.trim();state.timer=setTimeout(()=>search(q),350);});
+$('#languageSelect').addEventListener('change',e=>{state.language=e.target.value;localStorage.setItem('mz_language',state.language);headerSearch.value='';load();});
 $('#movieSort').onchange=e=>sort(e.target.value);
 $('#heroTrailer').onclick=async()=>{
  if(!state.active)return;
