@@ -742,3 +742,14 @@ body.poster-scrolling .post .pic>img{filter:none!important;transform:none!import
 .legal-player-section video { display:block; width:100%; max-width:1000px; max-height:72vh; aspect-ratio:16/9; background:#000; border-radius:12px; }
 
 .legal-player-section .moviezone-video{display:block;width:100%;max-width:1000px;max-height:72vh;aspect-ratio:16/9;background:#000;border-radius:12px;object-fit:contain;margin-top:14px;}
+
+
+/* Official trailer player: responsive on phones, tablets and desktop. */
+.trailer-section .trailer-player{margin-top:16px;padding:14px;border:1px solid rgba(190,210,240,.18);border-radius:16px;background:#0b1422}
+.trailer-section .trailer-player[hidden]{display:none}
+.trailer-player-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.trailer-player-head strong{min-width:0;overflow-wrap:anywhere}
+.trailer-player-head button{flex:0 0 auto;min-height:38px}
+.trailer-frame-wrap{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#000}
+.trailer-frame-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+@media(max-width:600px){.trailer-section .trailer-player{padding:10px;border-radius:13px}.trailer-player-head{align-items:flex-start}.trailer-player-head strong{font-size:14px}.trailer-player-head button{font-size:13px;padding:7px 11px}}
