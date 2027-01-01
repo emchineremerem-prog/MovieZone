@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const IMG='https://image.tmdb.org/t/p/';
 const FREE_MOVIE_SOURCES=Object.freeze({'big-buck-bunny':Object.freeze({type:'file',url:'https://upload.wikimedia.org/wikipedia/commons/8/88/Big_Buck_Bunny_alt.webm',license:'Creative Commons Attribution 3.0 Unported (CC BY 3.0)',rightsConfirmed:true,credit:'© copyright 2008, Blender Foundation / www.bigbuckbunny.org',source:'https://commons.wikimedia.org/wiki/File:Big_Buck_Bunny_alt.webm'})});
-const state={featured:[],active:null,timer:null,language:localStorage.getItem('mz_language')||'en-US'};
+const state={featured:[],active:null,timer:null,searchTimer:null,searchSequence:0,language:localStorage.getItem('mz_language')||'en-US'};
 const lang=()=>state.language;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const poster=p=>p?IMG+'w500'+p:'';
@@ -202,7 +202,7 @@ async function details(id,type){
   }
  }catch(e){alert(e.message);}
 }
-async function search(q){if(!q){load();return;}try{const d=await api('/search/multi?language='+encodeURIComponent(lang())+'&include_adult=false&query='+encodeURIComponent(q)),a=(d.results||[]).filter(x=>['movie','tv','person'].includes(x.media_type));grid('movieGrid',a);$('#movieGrid .post').forEach(e=>{const m=a.find(x=>String(x.id)===e.dataset.id);if(m)e.dataset.type=m.media_type;});$('#movies').scrollIntoView({behavior:'smooth'});}catch(e){error('movieGrid',e.message);}}
+async function search(q){const query=String(q||'').trim();const sequence=++state.searchSequence;if(!query){if($('#movieGrid'))$('#movieGrid').innerHTML='<p class="note">Browse popular movies or enter a title in Search.</p>';return;}const target=$('#movieGrid');if(target)target.innerHTML='<p class="note" role="status">Searching movies, series and people…</p>';try{const d=await api('/search/multi?language='+encodeURIComponent(lang())+'&include_adult=false&page=1&query='+encodeURIComponent(query));if(sequence!==state.searchSequence)return;const results=(d.results||[]).filter(x=>x&&x.id&&['movie','tv','person'].includes(x.media_type));if(!results.length){if(target)target.innerHTML='<p class="note">No results for “'+esc(query)+'”. Check the spelling or try another title.</p>';return;}grid('movieGrid',results);$('#movieGrid .post').forEach(e=>{const m=results.find(x=>String(x.id)===e.dataset.id);if(m)e.dataset.type=m.media_type;});$('#movies').scrollIntoView({behavior:'smooth',block:'start'});}catch(e){if(sequence!==state.searchSequence)return;error('movieGrid','Search failed: '+(e?.message||'Unable to contact the TMDB service. Please try again.'));}}
 async function sort(v){try{const d=await api((v==='popular'?'/movie/popular':'/movie/'+v)+'?language='+encodeURIComponent(lang())+'&page=1');grid('movieGrid',d.results);}catch(e){error('movieGrid',e.message);}}
 
 const US_STREAMING_SERVICES=[
@@ -265,8 +265,8 @@ document.addEventListener('click',e=>{
 let posterScrollTimer;let posterScrollActive=false;function hidePosterPlayDuringScroll(){posterScrollActive=true;document.body.classList.add('poster-scrolling');$('.post.is-revealed').forEach(p=>p.classList.remove('is-revealed'));clearTimeout(posterScrollTimer);posterScrollTimer=setTimeout(()=>{posterScrollActive=false;document.body.classList.remove('poster-scrolling');},450);}window.addEventListener('scroll',hidePosterPlayDuringScroll,{passive:true});document.addEventListener('touchmove',hidePosterPlayDuringScroll,{passive:true});
 document.addEventListener('keydown',e=>{const p=e.target.closest('.post');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();details(p.dataset.id,p.dataset.type||'movie');}});
 const headerSearch=$('#headerSearch');
-headerSearch.addEventListener('input',e=>{clearTimeout(state.timer);state.timer=setTimeout(()=>search(e.target.value.trim()),350);});
-headerSearch.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(state.timer);search(headerSearch.value.trim());}});
+headerSearch.addEventListener('input',e=>{clearTimeout(state.searchTimer);state.searchTimer=setTimeout(()=>search(e.target.value),350);});
+headerSearch.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(state.searchTimer);search(headerSearch.value);}else if(e.key==='Escape'){headerSearch.value='';clearTimeout(state.searchTimer);state.searchSequence++;search('');}});
 $('#languageSelect').value=state.language;
 $('#languageSelect').addEventListener('change',e=>{state.language=e.target.value;localStorage.setItem('mz_language',state.language);headerSearch.value='';load();});
 $('#movieSort').onchange=e=>sort(e.target.value);
