@@ -102,3 +102,21 @@
     object-fit: contain;
   }
 }
+
+/* Open-licensed Free Movies shelf */
+.free-movies-section{max-width:1200px;margin:0 auto;padding-top:42px;padding-bottom:34px;}
+.free-movies-heading{margin-bottom:18px;}
+.free-movies-heading h2{font-size:clamp(30px,4vw,42px);margin:6px 0;}
+.free-movie-card{display:grid;grid-template-columns:minmax(180px,300px) minmax(0,1fr);gap:24px;align-items:center;padding:18px;border:1px solid rgba(185,205,232,.18);border-radius:20px;background:linear-gradient(135deg,#14243a,#0b1422);}
+.free-movie-art{aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:13px;background:radial-gradient(circle at 50% 30%,#7ca7b2,#274c58 52%,#14283b);color:#fff;text-align:center;overflow:hidden;}
+.free-movie-art span{font-size:clamp(38px,7vw,70px);line-height:1;}
+.free-movie-art strong{font-size:clamp(19px,3vw,28px);line-height:.95;letter-spacing:.08em;}
+.free-movie-art small{font-size:9px;letter-spacing:.12em;}
+.free-movie-info h3{font-size:25px;margin:0 0 8px;}
+.free-movie-info>p{color:#c1cada;line-height:1.5;}
+.free-movie-credit{font-size:12px!important;overflow-wrap:anywhere;}
+.free-movie-credit a{color:#b9d6ff;text-decoration:underline;}
+.free-movie-player{margin-top:16px;}
+.free-movie-player video{display:block;width:100%;max-height:70vh;aspect-ratio:16/9;background:#000;border-radius:12px;}
+.free-movie-player .ghost{margin-bottom:10px;}
+@media(max-width:600px){.free-movies-section{padding:28px 14px;}.free-movie-card{grid-template-columns:1fr;gap:16px;padding:13px;border-radius:16px;}.free-movie-art{max-height:210px;}.free-movie-info h3{font-size:22px;}.free-movie-info .btn{width:100%;min-height:46px;}}
