@@ -68,6 +68,9 @@ export default {
     if (!env.ASSETS) return json({ error: "MovieZone static assets are not configured." }, 500);
     const assetResponse = await env.ASSETS.fetch(request);
     const assetHeaders = new Headers(assetResponse.headers);
+    assetHeaders.delete("content-length");
+    assetHeaders.delete("content-encoding");
+    assetHeaders.delete("etag");
     const contentType = assetHeaders.get("content-type") || "";
     const assetPath = url.pathname;
 
