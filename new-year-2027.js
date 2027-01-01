@@ -18,3 +18,5 @@ async function loadShelf(id,query){
 }
 loadShelf('ny2027Rail','language=en-US&include_adult=false&sort_by=popularity.desc&vote_count.gte=1&primary_release_date.gte=2027-01-01&primary_release_date.lte=2027-12-31&page=1');
 })();
+
+/* Homepage collection: Best of 2027. */
