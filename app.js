@@ -36,12 +36,48 @@ async function details(id,type){
      '<h1>'+esc(n)+'</h1><div class="facts"><small>★ '+(m.vote_average?Number(m.vote_average).toFixed(1):'—')+'</small><small>'+year(m)+'</small><small>'+(tv?(m.number_of_seasons||seasons.length)+' seasons':'Movie')+'</small><small>'+(m.runtime?m.runtime+' min':(m.episode_run_time?.[0]?m.episode_run_time[0]+' min':''))+'</small></div>'+
      '<p class="detail-overview">'+esc(m.overview||'No synopsis available.')+'</p><p class="detail-genres">'+esc((m.genres||[]).map(g=>g.name).join(' · '))+'</p>'+
      '<div class="act"><button class="btn" id="detailSave">＋ My List</button>'+(tr?'<button class="ghost detail-trailer" id="playTrailer">▶ Watch trailer</button>':'<span class="note">No official trailer available.</span>')+'</div>'+
+     '<div class="detail-action-bar" role="group" aria-label="Title actions">'+
+      '<button type="button" data-detail-action="trailer" '+(!tr?'disabled':'')+'><span class="action-icon" aria-hidden="true">▶</span><span>Trailer</span></button>'+
+      '<button type="button" data-detail-action="subtitles"><span class="action-icon" aria-hidden="true">CC</span><span>Subtitles</span></button>'+
+      '<button type="button" data-detail-action="share"><span class="action-icon" aria-hidden="true">↗</span><span>Share</span></button>'+
+      '<button type="button" data-detail-action="details"><span class="action-icon" aria-hidden="true">ⓘ</span><span>Details</span></button>'+
+     '</div>'+
     '</div></section>'+
     (cast.length?'<section class="detail-section"><h2>Cast</h2><div class="cast-rail">'+cast.map(x=>'<article class="cast-card">'+(x.profile_path?'<img loading="lazy" src="'+IMG+'w185'+esc(x.profile_path)+'" alt="'+esc(x.name)+'">':'<div class="cast-placeholder">✦</div>')+'<b>'+esc(x.name)+'</b><small>'+esc(x.character||'Cast')+'</small></article>').join('')+'</div></section>':'')+
     (tv?'<section class="detail-section episode-section"><div class="episode-heading"><h2>Episodes</h2><select id="seasonPicker" aria-label="Choose season">'+seasons.map(s=>'<option value="'+s.season_number+'">Season '+s.season_number+'</option>').join('')+'</select></div><input id="episodeSearch" class="episode-search" type="search" placeholder="Search episodes…" aria-label="Search episodes"><div id="episodeList" class="episode-list"><p class="note">Choose a season to load episodes.</p></div></section>':'')+
     '<div class="detail-attribution">Movie information and images provided by TMDB. MovieZone plays official trailers only.</div>';
   $('#detailSave').onclick=()=>save(m,type);
   if(tr)$('#playTrailer').onclick=()=>play(n,tr.key);
+  $('#detailActionModal').querySelectorAll('[data-detail-action]').forEach(button=>{
+   button.onclick=async()=>{
+    const action=button.dataset.detailAction;
+    const actionTitle=$('#detailActionTitle'), actionBody=$('#detailActionBody');
+    if(action==='trailer'){if(tr)play(n,tr.key);return;}
+    if(action==='share'){
+     const shareUrl=new URL(location.href);shareUrl.search='?title='+encodeURIComponent(type+':'+id);
+     const shareData={title:n,text:'Discover '+n+' on MovieZone',url:shareUrl.toString()};
+     try{if(navigator.share){await navigator.share(shareData);}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(shareData.url);actionTitle.textContent='Link copied';actionBody.innerHTML='<p class="action-note">The MovieZone title link has been copied.</p>';$('#detailActionModal').showModal();}else{actionTitle.textContent='Share title';actionBody.innerHTML='<input class="action-share-link" readonly value="'+esc(shareData.url)+'"><p class="action-note">Copy this link to share the title.</p>';$('#detailActionModal').showModal();}}catch(err){if(err.name!=='AbortError'){actionTitle.textContent='Share title';actionBody.innerHTML='<p class="action-note">Sharing is unavailable. You can copy the page link from your browser.</p>';$('#detailActionModal').showModal();}}
+     return;
+    }
+    if(action==='details'){
+     const release=m.release_date||m.first_air_date||'Not available';
+     actionTitle.textContent=n+' — Details';
+     actionBody.innerHTML='<section class="action-detail-content"><h3>Description</h3><p>'+esc(m.overview||'No description available.')+'</p><h3>Genres</h3><p>'+esc((m.genres||[]).map(g=>g.name).join(', ')||'Not available')+'</p><h3>Cast</h3><p>'+esc(cast.map(person=>person.name+(person.character?' as '+person.character:'')).join(' · ')||'Cast information not available')+'</p><h3>Release date</h3><p>'+esc(release)+'</p></section>';
+     $('#detailActionModal').showModal();return;
+    }
+    if(action==='subtitles'){
+     actionTitle.textContent='Subtitle languages';
+     actionBody.innerHTML='<p class="action-note">Checking available language information…</p>';
+     $('#detailActionModal').showModal();
+     try{
+      const translationData=await api('/'+endpoint+'/'+id+'/translations');
+      const translations=translationData.translations||[];
+      const unique=[...new Map(translations.map(item=>[item.iso_639_1,item])).values()];
+      actionBody.innerHTML=unique.length?'<p class="action-note">Languages with translated title or description information:</p><div class="action-language-list">'+unique.map(item=>'<span>'+esc(item.english_name||item.name||item.iso_639_1)+'</span>').join('')+'</div><p class="action-disclaimer">These are TMDB text translations, not verified subtitle tracks. MovieZone does not currently provide subtitle files.</p>':'<p class="action-note">No translated language information is listed for this title. MovieZone does not currently provide subtitle tracks.</p>';
+     }catch(err){actionBody.innerHTML='<p class="action-note">Language information could not be loaded. MovieZone does not currently provide subtitle tracks.</p>';}
+    }
+   };
+  });
   $('#detailModal').showModal();
   if(tv&&seasons.length){
    const picker=$('#seasonPicker'), searchBox=$('#episodeSearch');
@@ -78,6 +114,8 @@ $('#movieSort').onchange=e=>sort(e.target.value);
 $('#heroDetails').onclick=()=>state.active&&details(state.active.id,'movie');
 $('#heroSave').onclick=()=>state.active&&save(state.active,'movie');
 
-$('#closeSettings').onclick=()=>$('#settingsModal').close();$('#closeDetail').onclick=()=>$('#detailModal').close();$('#closePlayer').onclick=()=>{$('#trailerFrame').src='';$('#playerModal').close();};$('#playerModal').addEventListener('close',()=>$('#trailerFrame').src='');
+$('#closeSettings').onclick=()=>$('#settingsModal').close();$('#closeDetail').onclick=()=>$('#detailModal').close();$('#closeDetailAction').onclick=()=>$('#detailActionModal').close();$('#closePlayer').onclick=()=>{$('#trailerFrame').src='';$('#playerModal').close();};$('#playerModal').addEventListener('close',()=>$('#trailerFrame').src='');
 renderSaved();load();
+const sharedTitle=new URLSearchParams(location.search).get('title');
+if(sharedTitle){const match=sharedTitle.match(/^(movie|tv):(\\d+)$/);if(match)details(match[2],match[1]);}
 })();
