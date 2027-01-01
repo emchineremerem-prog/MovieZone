@@ -63,7 +63,8 @@ async function load(){
  }else{
   $('#heroTitle').textContent='Featured movies are temporarily unavailable';
   $('#heroFacts').innerHTML='<small>TMDB connection unavailable</small>';
-  $('#heroOverview').textContent=apiError||'Please try again in a moment.';
+  const loadError=trending._error||popular._error||series._error||'TMDB returned no featured titles.';
+  $('#heroOverview').textContent=loadError+' Please refresh and try again.';
   $('#heroShot').style.backgroundImage='linear-gradient(120deg,#101d32,#243a58)';
   $('#heroThumbnails').innerHTML='';
  }
@@ -77,7 +78,11 @@ async function load(){
  rail('seriesRail',series.results,'tv');
  grid('movieGrid',popular.results);
  grid('seriesGrid',series.results,'tv');
- if(!trending.results?.length&&!popular.results?.length){const apiError=trending._error||popular._error;error('trendingRail',apiError?'TMDB error: '+apiError:'TMDB could not load movie data. Please refresh and try again.');}
+ if(!trending.results?.length&&!popular.results?.length){
+  const loadError=trending._error||popular._error||'TMDB returned no movie results.';
+  error('trendingRail','TMDB error: '+loadError);
+  error('top10Rail',loadError);error('latestRail',loadError);error('fansRail',loadError);error('movieGrid',loadError);
+ }
 }
 function mountLicensedPlayer(source){
  const mount=$('#licensedPlayerMount');if(!mount||!source)return;
