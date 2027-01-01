@@ -135,3 +135,23 @@ main *, section * { min-width: 0; }
     height: clamp(15px, 4.5vw, 20px);
   }
 }
+
+/* Keep the Best of 2026 shelf close to the hero banner thumbnails. */
+.hero .copy {
+  bottom: clamp(36px, 6vh, 64px);
+}
+.hero + .ny-section {
+  margin-top: 12px;
+}
+@media (max-width: 760px) {
+  .hero {
+    height: min(78svh, 780px);
+    min-height: 560px;
+  }
+  .hero .copy {
+    bottom: 24px;
+  }
+  .hero + .ny-section {
+    margin-top: 8px;
+  }
+}
