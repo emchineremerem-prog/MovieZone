@@ -44,7 +44,7 @@
       <div class="facts" id="heroFacts"><small>Loading from TMDB…</small></div>
       <p id="heroOverview">Fetching a featured movie from TMDB.</p>
       <div class="act">
-        <button class="btn" id="heroWatchNow">Where to watch</button><button class="btn" id="heroTrailer">▶ Watch trailer</button>
+        <button class="btn" id="heroWatchNow">Where to watch</button>
         <button class="ghost" id="heroSave">＋ Add to List</button>
       </div>
       <div class="hero-thumbnails" id="heroThumbnails" aria-label="Choose featured movie"></div>
@@ -144,10 +144,6 @@
   <a href="#history"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>History</span></a>
 </nav>
 
-<dialog class="player" id="playerModal">
-  <div class="bar"><button id="closePlayer" aria-label="Close player">✕ Close</button><b id="playerTitle">Trailer</b><button class="jump" id="openYoutube">Open on YouTube ↗</button></div>
-  <iframe id="trailerFrame" title="Movie trailer" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen="" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-</dialog>
 
 <dialog class="player" id="detailModal" style="background:#080808;overflow:auto">
   <div class="bar"><button id="closeDetail" type="button" aria-label="Close title details">✕ Close</button><b id="detailBarTitle">Title details</b></div>
