@@ -17,6 +17,40 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    // Authorised full-length playback sources are configured as JSON in the
+    // LEGAL_FILM_SOURCES Worker secret. Keys use "movie:<TMDB id>" or
+    // "tv:<TMDB id>". Never infer streaming rights from TMDB metadata.
+    const playbackMatch = url.pathname.match(/^\\/api\\/playback\\/(movie|tv)\\/(\\d+)$/);
+    if (playbackMatch) {
+      if (request.method !== "GET") {
+        return json({ error: "Method not allowed." }, 405, { allow: "GET" });
+      }
+      if (!env.LEGAL_FILM_SOURCES) {
+        return json({ error: "No authorised playback sources are configured yet." }, 404);
+      }
+      let sources;
+      try {
+        sources = JSON.parse(env.LEGAL_FILM_SOURCES);
+      } catch {
+        return json({ error: "The authorised playback source configuration is invalid JSON." }, 500);
+      }
+      const key = playbackMatch[1] + ":" + playbackMatch[2];
+      const source = sources && typeof sources === "object" ? sources[key] : null;
+      if (!source || source.rightsConfirmed !== true || typeof source.license !== "string" || !source.license.trim()) {
+        return json({ error: "No authorised full-length video source is configured for this title." }, 404);
+      }
+      if (source.type === "cloudflare_stream" && typeof source.playbackId === "string" && /^[A-Za-z0-9_-]{8,128}$/.test(source.playbackId)) {
+        return json({ type: "cloudflare_stream", playbackId: source.playbackId, license: source.license, rightsConfirmed: true }, 200, { "cache-control": "no-store" });
+      }
+      if (source.type === "file" && typeof source.url === "string") {
+        let mediaUrl;
+        try { mediaUrl = new URL(source.url); } catch { return json({ error: "The configured video URL is invalid." }, 500); }
+        if (mediaUrl.protocol !== "https:") return json({ error: "Video sources must use HTTPS." }, 500);
+        return json({ type: "file", url: mediaUrl.toString(), license: source.license, rightsConfirmed: true }, 200, { "cache-control": "no-store" });
+      }
+      return json({ error: "The configured playback source type is unsupported." }, 500);
+    }
+
     if (url.pathname === API_PREFIX || url.pathname.startsWith(API_PREFIX + "/")) {
       if (request.method !== "GET") {
         return json({ error: "Method not allowed." }, 405, { allow: "GET" });
