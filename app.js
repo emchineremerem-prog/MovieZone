@@ -198,9 +198,6 @@ async function details(id,type){
    $('#watchOptions .stream-status').textContent='Availability could not be checked right now.';
    providerBox.replaceChildren();
   }
-  }catch(err){
-   $('#watchOptions .stream-status').textContent='Availability could not be checked right now. Please try again later.';
-  }
  }catch(e){alert(e.message);}
 }
 async function search(q){const query=String(q||'').trim();const sequence=++state.searchSequence;state.searchQuery=query;const target=$('#movieGrid');if(!target)return;if(!query){target.innerHTML='<p class="note">Browse popular movies or enter a title in Search.</p>';return;}target.innerHTML='<p class="note" role="status">Searching for “'+esc(query)+'”…</p>';$('#movies')?.scrollIntoView({behavior:'smooth',block:'start'});try{const params=new URLSearchParams({language:lang(),include_adult:'false',page:'1',query});const data=await api('/search/multi?'+params.toString());if(sequence!==state.searchSequence)return;const results=(data.results||[]).filter(x=>x&&x.id&&['movie','tv','person'].includes(x.media_type));if(!results.length){target.innerHTML='<p class="note">No results for “'+esc(query)+'”. Check the spelling or try another title.</p>';return;}grid('movieGrid',results,'mixed');}catch(e){if(sequence!==state.searchSequence)return;error('movieGrid','Search failed: '+(e?.message||'Unable to contact TMDB. Please try again.'));}}
