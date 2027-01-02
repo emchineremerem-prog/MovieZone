@@ -696,24 +696,7 @@ body.poster-scrolling .post .pic>img{filter:none!important;transform:none!import
 @media(prefers-reduced-motion:reduce){.poster-play,.post .pic>img{transition:none}}
 
 /* Movie detail action bar */
-#detailModal .detail-action-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:min(100%,560px);margin-top:18px}
-#detailModal .detail-action-bar button{min-width:0;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 4px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(18,18,18,.88);color:#fff;font-size:12px;font-weight:650}
-#detailModal .detail-action-bar button:active{background:rgba(212,255,101,.14);border-color:rgba(212,255,101,.55)}
-#detailModal .detail-action-bar button:disabled{opacity:.38;cursor:not-allowed}
-#detailModal .action-icon{color:#d4ff65;font-size:17px;font-weight:800;line-height:1}
-#detailActionModal{position:fixed;z-index:80;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#080808;color:#fff;overflow:auto}
-#detailActionModal::backdrop{background:rgba(0,0,0,.86)}
-#detailActionModal .bar{position:sticky;top:0;z-index:2;background:rgba(8,8,8,.94);border-bottom:1px solid #252525}
-#detailActionModal .bar b{margin-left:auto}
-#detailActionModal .action-modal-body{width:min(760px,100%);margin:0 auto;padding:24px 18px 60px}
-#detailActionModal .action-note,#detailActionModal .action-disclaimer{color:#aaa;font-size:14px;line-height:1.6}
-#detailActionModal .action-disclaimer{margin-top:20px;padding:12px;border:1px solid #333;border-radius:8px}
-#detailActionModal .action-language-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:16px}
-#detailActionModal .action-language-list span{padding:11px 12px;background:#151515;border:1px solid #292929;border-radius:8px;font-size:14px}
-#detailActionModal .action-detail-content h3{margin:22px 0 7px;color:#d4ff65;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
-#detailActionModal .action-detail-content p{color:#eee;line-height:1.7;white-space:pre-wrap}
-#detailActionModal .action-share-link{width:100%;padding:12px;color:#fff;background:#151515;border:1px solid #333;border-radius:8px}
-@media(max-width:650px){#detailModal .detail-action-bar{gap:6px;margin-top:16px}#detailModal .detail-action-bar button{min-height:58px;padding:7px 2px;font-size:11px;border-radius:8px}#detailModal .detail-action-bar .action-icon{font-size:16px}#detailActionModal .bar{gap:8px;padding:6px 10px}#detailActionModal .bar b{font-size:13px}#detailActionModal .action-modal-body{padding:18px 15px 48px}}
+
 
 
 /* Homepage placement: keep the featured thumbnails close to Best of 2026. */
