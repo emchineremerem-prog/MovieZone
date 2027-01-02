@@ -105,7 +105,8 @@ export default {
       } else if (/<\/main>/i.test(patchedHtml)) {
         patchedHtml = patchedHtml.replace(/<\/main>/i, FREE_MOVIES_HTML + "\n</main>");
       }
-      // Remove the obsolete title-action dialog from the existing static document.\n      patchedHtml = patchedHtml.replace(/<dialog\\b(?=[^>]*\\bid=["']detailActionModal["'])[^>]*>[\\s\\S]*?<\\/dialog>/i, '');\n      const searchStart = '<label class="header-search" aria-label="Search movies and series">';
+      // Remove the obsolete title-action dialog from the existing static document.
+      patchedHtml = patchedHtml.replace(/<dialog\b(?=[^>]*\bid=["']detailActionModal["'])[^>]*>[\s\S]*?<\/dialog>/i, '');
       const searchEnd = '</label>';
       const searchAt = patchedHtml.indexOf(searchStart);
       if (searchAt >= 0) {
