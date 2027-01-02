@@ -97,13 +97,13 @@ export default {
       let patchedHtml = html;
       // Replace an older/incomplete Free Movies shelf instead of treating any
       // element with the ID as proof that the current three-film shelf exists.
-      const freeMoviesPattern = /<section\\b(?=[^>]*\\bid=["']freeMovies["'])[^>]*>[\\s\\S]*?<\\/section>/i;
+      const freeMoviesPattern = /<section\b(?=[^>]*\bid=["']freeMovies["'])[^>]*>[\s\S]*?<\/section>/i;
       if (freeMoviesPattern.test(patchedHtml)) {
         patchedHtml = patchedHtml.replace(freeMoviesPattern, FREE_MOVIES_HTML);
       } else if (patchedHtml.includes(marker)) {
-        patchedHtml = patchedHtml.replace(marker, FREE_MOVIES_HTML + "\\n" + marker);
-      } else if (/<\\/main>/i.test(patchedHtml)) {
-        patchedHtml = patchedHtml.replace(/<\\/main>/i, FREE_MOVIES_HTML + "\\n</main>");
+        patchedHtml = patchedHtml.replace(marker, FREE_MOVIES_HTML + "\n" + marker);
+      } else if (/<\/main>/i.test(patchedHtml)) {
+        patchedHtml = patchedHtml.replace(/<\/main>/i, FREE_MOVIES_HTML + "\n</main>");
       }
       const searchStart = '<label class="header-search" aria-label="Search movies and series">';
       const searchEnd = '</label>';
