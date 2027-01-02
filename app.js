@@ -131,7 +131,7 @@ async function details(id,type){
   const backdrop=m.backdrop_path?IMG+'original'+m.backdrop_path:(m.poster_path?poster(m.poster_path):'');
   $('#detailBarTitle').textContent=n;
   const playbackControls='<section class="detail-section legal-player-section" id="playbackOptions"><h2>Watch on MovieZone</h2><p class="stream-status" id="playbackStatus" role="status">Checking authorised playback availability…</p><button type="button" class="btn" id="licensedPlayButton" hidden>▶ Play</button><div id="licensedPlayerMount" hidden></div></section>';
-  const streamControls='<section class="detail-section stream-section" id="watchOptions"><h2>Where to watch</h2><p class="stream-status" role="status">Checking official availability in Nigeria…</p><div class="watch-provider-list"></div></section>';
+  const streamControls='<section class="detail-section stream-section" id="watchOptions"><h2>Where to watch</h2><label class="watch-country-label" for="watchCountry">Country</label><select class="watch-country" id="watchCountry" aria-label="Choose country"></select><p class="stream-status" role="status">Detecting your country…</p><div class="watch-provider-list"></div><p class="watch-attribution">This product uses the <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB API</a> but is not endorsed or certified by TMDB.</p></section>';
   $('#detailBody').innerHTML='<section class="detail-hero" style="--detail-backdrop:url(&quot;'+esc(backdrop)+'&quot;)"><div class="detail-shade"></div><div class="detail-copy"><h1>'+esc(n)+'</h1><div class="facts"><small>★ '+(m.vote_average?Number(m.vote_average).toFixed(1):'—')+'</small><small>'+(m.runtime?m.runtime+' min':(m.episode_run_time?.[0]?m.episode_run_time[0]+' min':''))+'</small></div><p class="detail-overview">'+esc(m.overview||'No synopsis available.')+'</p><p class="detail-genres">'+esc((m.genres||[]).map(g=>g.name).join(' · '))+'</p><div class="act"><button class="btn" id="detailSave">＋ My List</button>'+''+'</div></div></section>'+playbackControls+streamControls+(cast.length?'<section class="detail-section"><h2>Cast</h2><div class="cast-rail">'+cast.map(x=>'<article class="cast-card">'+(x.profile_path?'<img loading="lazy" src="'+IMG+'w185'+esc(x.profile_path)+'" alt="'+esc(x.name)+'">':'<div class="cast-placeholder">✦</div>')+'<b>'+esc(x.name)+'</b><small>'+esc(x.character||'Cast')+'</small></article>').join('')+'</div></section>':'')+(tv&&!seasons.length?'<p class="note">Season information is unavailable for this series.</p>':'');
 
   // Only display official YouTube trailers or teasers returned by the correct TMDB endpoint.
@@ -160,22 +160,43 @@ async function details(id,type){
   $('#detailSave').onclick=()=>save(m,type);
   $('#detailModal').showModal();
   loadLicensedPlayback(endpoint,id);
-  const watchRegion='NG';
   const providerBox=$('#watchOptions .watch-provider-list');
-  try{
-   const availability=await api('/'+endpoint+'/'+encodeURIComponent(String(m.id))+'/watch/providers');
-   const region=availability.results?.[watchRegion];
-   if(region?.link){
-    const providers=[...(region.flatrate||[]),...(region.free||[]),...(region.ads||[]),...(region.rent||[]),...(region.buy||[])];
+  const countrySelect=$('#watchOptions .watch-country');
+  const countryCodes='AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' ');
+  const countryNames=new Intl.DisplayNames([lang()],{type:'region'});
+  countrySelect.innerHTML=countryCodes.map(code=>'<option value="'+code+'">'+esc(countryNames.of(code)||code)+'</option>').join('');
+  async function showCountryProviders(code){
+   const selected=countryCodes.includes(code)?code:'US';
+   countrySelect.value=selected;
+   $('#watchOptions .stream-status').textContent='Checking official availability for '+(countryNames.of(selected)||selected)+'…';
+   providerBox.replaceChildren();
+   try{
+    const region=availability.results?.[selected];
+    const providers=region?[...(region.flatrate||[]),...(region.free||[]),...(region.ads||[]),...(region.rent||[]),...(region.buy||[])]:[];
     const unique=[...new Map(providers.map(p=>[p.provider_id,p])).values()];
-    providerBox.innerHTML=unique.length?unique.map(p=>'<a class="watch-provider" href="'+esc(region.link)+'" target="_blank" rel="noopener noreferrer"><span>'+esc(p.provider_name)+'</span><small>Official availability ↗</small></a>').join(''):'<a class="btn" href="'+esc(region.link)+'" target="_blank" rel="noopener noreferrer">Where to watch ↗</a>';
-    $('#watchOptions .stream-status').textContent='Availability information for Nigeria. Select a service to continue through the official listing.';
-   }else{
-    $('#watchOptions .stream-status').textContent='No official streaming availability is currently listed for Nigeria. Check the title’s official availability page.';
-    providerBox.replaceChildren();
+    if(unique.length&&region?.link){
+     providerBox.innerHTML=unique.map(p=>'<a class="watch-provider" href="'+esc(region.link)+'" target="_blank" rel="noopener noreferrer"><span>'+esc(p.provider_name)+'</span><small>Official availability ↗</small></a>').join('');
+     $('#watchOptions .stream-status').textContent='Official streaming options for '+(countryNames.of(selected)||selected)+'.';
+    }else{
+     $('#watchOptions .stream-status').textContent='No providers listed for '+(countryNames.of(selected)||selected)+'.';
+    }
+   }catch(err){
+    $('#watchOptions .stream-status').textContent='Availability could not be checked right now.';
    }
+  }
+  let availability;
+  try{
+   availability=await api('/'+endpoint+'/'+encodeURIComponent(String(m.id))+'/watch/providers');
+   let detected='US';
+   try{
+    const visitor=await fetch('/api/visitor-country',{headers:{Accept:'application/json'}});
+    if(visitor.ok){const data=await visitor.json();if(countryCodes.includes(data.country))detected=data.country;}
+   }catch(e){console.warn('Visitor country detection unavailable:',e);}
+   countrySelect.addEventListener('change',()=>showCountryProviders(countrySelect.value));
+   await showCountryProviders(detected);
   }catch(err){
-   $('#watchOptions .stream-status').textContent='Availability could not be checked right now. Please try again later.';
+   $('#watchOptions .stream-status').textContent='Availability could not be checked right now.';
+   providerBox.replaceChildren();
   }
  }catch(e){alert(e.message);}
 }

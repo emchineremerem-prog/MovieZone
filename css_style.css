@@ -736,3 +736,8 @@ body.poster-scrolling .post .pic>img{filter:none!important;transform:none!import
 .trailer-frame-wrap{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#000}
 .trailer-frame-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 @media(max-width:600px){.trailer-section .trailer-player{padding:10px;border-radius:13px}.trailer-player-head{align-items:flex-start}.trailer-player-head strong{font-size:14px}.trailer-player-head button{font-size:13px;padding:7px 11px}}
+
+.watch-country-label { display:block; margin-top:12px; color:var(--soft); font-size:13px; }
+.watch-country { display:block; width:min(100%,360px); margin-top:6px; padding:11px 12px; border:1px solid var(--line); border-radius:8px; color:var(--ink); background:#111; font:inherit; }
+.watch-attribution { margin-top:14px; color:var(--dim); font-size:11px; }
+.watch-attribution a { text-decoration:underline; }
