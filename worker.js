@@ -94,7 +94,17 @@ export default {
     if ((url.pathname === "/" || url.pathname === "/index.html") && assetResponse.ok) {
       const html = await assetResponse.text();
       const marker = '  <section class="ny-section" id="nyCollections"';
-      let patchedHtml = html.includes('id="freeMovies"') ? html : html.replace(marker, FREE_MOVIES_HTML + "\n" + marker);
+      let patchedHtml = html;
+      // Replace an older/incomplete Free Movies shelf instead of treating any
+      // element with the ID as proof that the current three-film shelf exists.
+      const freeMoviesPattern = /<section\\b(?=[^>]*\\bid=["']freeMovies["'])[^>]*>[\\s\\S]*?<\\/section>/i;
+      if (freeMoviesPattern.test(patchedHtml)) {
+        patchedHtml = patchedHtml.replace(freeMoviesPattern, FREE_MOVIES_HTML);
+      } else if (patchedHtml.includes(marker)) {
+        patchedHtml = patchedHtml.replace(marker, FREE_MOVIES_HTML + "\\n" + marker);
+      } else if (/<\\/main>/i.test(patchedHtml)) {
+        patchedHtml = patchedHtml.replace(/<\\/main>/i, FREE_MOVIES_HTML + "\\n</main>");
+      }
       const searchStart = '<label class="header-search" aria-label="Search movies and series">';
       const searchEnd = '</label>';
       const searchAt = patchedHtml.indexOf(searchStart);
