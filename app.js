@@ -132,12 +132,7 @@ async function details(id,type){
   $('#detailBarTitle').textContent=n;
   const playbackControls='<section class="detail-section legal-player-section" id="playbackOptions"><h2>Watch on MovieZone</h2><p class="stream-status" id="playbackStatus" role="status">Checking authorised playback availability…</p><button type="button" class="btn" id="licensedPlayButton" hidden>▶ Play</button><div id="licensedPlayerMount" hidden></div></section>';
   const streamControls='<section class="detail-section stream-section" id="watchOptions"><h2>Where to watch</h2><p class="stream-status" role="status">Checking official availability in Nigeria…</p><div class="watch-provider-list"></div></section>';
-  $('#detailBody').innerHTML='<section class="detail-hero" style="--detail-backdrop:url(&quot;'+esc(backdrop)+'&quot;)"><div class="detail-shade"></div><div class="detail-copy"><h1>'+esc(n)+'</h1><div class="facts"><small>★ '+(m.vote_average?Number(m.vote_average).toFixed(1):'—')+'</small><small>'+(m.runtime?m.runtime+' min':(m.episode_run_time?.[0]?m.episode_run_time[0]+' min':''))+'</small></div><p class="detail-overview">'+esc(m.overview||'No synopsis available.')+'</p><p class="detail-genres">'+esc((m.genres||[]).map(g=>g.name).join(' · '))+'</p><div class="act"><button class="btn" id="detailSave">＋ My List</button>'+''+'</div><div class="detail-action-bar" role="group" aria-label="Title actions">'+
-   
-   '<button type="button" data-detail-action="subtitles"><span class="action-icon">CC</span><span>Subtitles</span></button>'+
-   '<button type="button" data-detail-action="share"><span class="action-icon">↗</span><span>Share</span></button>'+
-   '<button type="button" data-detail-action="details"><span class="action-icon">ⓘ</span><span>Details</span></button>'+
-  '</div></div></section>'+playbackControls+streamControls+(cast.length?'<section class="detail-section"><h2>Cast</h2><div class="cast-rail">'+cast.map(x=>'<article class="cast-card">'+(x.profile_path?'<img loading="lazy" src="'+IMG+'w185'+esc(x.profile_path)+'" alt="'+esc(x.name)+'">':'<div class="cast-placeholder">✦</div>')+'<b>'+esc(x.name)+'</b><small>'+esc(x.character||'Cast')+'</small></article>').join('')+'</div></section>':'')+(tv&&!seasons.length?'<p class="note">Season information is unavailable for this series.</p>':'');
+  $('#detailBody').innerHTML='<section class="detail-hero" style="--detail-backdrop:url(&quot;'+esc(backdrop)+'&quot;)"><div class="detail-shade"></div><div class="detail-copy"><h1>'+esc(n)+'</h1><div class="facts"><small>★ '+(m.vote_average?Number(m.vote_average).toFixed(1):'—')+'</small><small>'+(m.runtime?m.runtime+' min':(m.episode_run_time?.[0]?m.episode_run_time[0]+' min':''))+'</small></div><p class="detail-overview">'+esc(m.overview||'No synopsis available.')+'</p><p class="detail-genres">'+esc((m.genres||[]).map(g=>g.name).join(' · '))+'</p><div class="act"><button class="btn" id="detailSave">＋ My List</button>'+''+'</div></div></section>'+playbackControls+streamControls+(cast.length?'<section class="detail-section"><h2>Cast</h2><div class="cast-rail">'+cast.map(x=>'<article class="cast-card">'+(x.profile_path?'<img loading="lazy" src="'+IMG+'w185'+esc(x.profile_path)+'" alt="'+esc(x.name)+'">':'<div class="cast-placeholder">✦</div>')+'<b>'+esc(x.name)+'</b><small>'+esc(x.character||'Cast')+'</small></article>').join('')+'</div></section>':'')+(tv&&!seasons.length?'<p class="note">Season information is unavailable for this series.</p>':'');
 
   // Only display official YouTube trailers or teasers returned by the correct TMDB endpoint.
   let officialTrailer=null;
@@ -163,24 +158,6 @@ async function details(id,type){
    });
   }
   $('#detailSave').onclick=()=>save(m,type);
-  $('#detailActionModal').querySelectorAll('[data-detail-action]').forEach(button=>{button.onclick=async()=>{
-   const action=button.dataset.detailAction,title=$('#detailActionTitle'),body=$('#detailActionBody');if(action==='share'){
-    const url=new URL(location.href);url.search='?title='+encodeURIComponent(type+':'+id);
-    const data={title:n,text:'Discover '+n+' on MovieZone',url:url.toString()};
-    try{if(navigator.share){await navigator.share(data);}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(data.url);title.textContent='Link copied';body.innerHTML='<p class="action-note">The MovieZone title link has been copied.</p>';$('#detailActionModal').showModal();}else{title.textContent='Share title';body.innerHTML='<input class="action-share-link" readonly value="'+esc(data.url)+'"><p class="action-note">Copy this link to share the title.</p>';$('#detailActionModal').showModal();}}catch(err){if(err.name!=='AbortError'){title.textContent='Share title';body.textContent='Sharing is unavailable. Please copy the page link from your browser.';$('#detailActionModal').showModal();}}return;
-   }
-   if(action==='details'){
-    title.textContent=n+' — Details';
-    body.innerHTML='<section class="action-detail-content"><h3>Description</h3><p>'+esc(m.overview||'No description available.')+'</p><h3>Genres</h3><p>'+esc((m.genres||[]).map(g=>g.name).join(', ')||'Not available')+'</p><h3>Cast</h3><p>'+esc(cast.map(x=>x.name+(x.character?' as '+x.character:'')).join(' · ')||'Cast information unavailable')+'</p><h3>Release date</h3><p>'+esc(m.release_date||m.first_air_date||'Not available')+'</p></section>';
-    $('#detailActionModal').showModal();return;
-   }
-   if(action==='subtitles'){
-    title.textContent='Subtitle languages';body.innerHTML='<p class="action-note">Loading language information…</p>';$('#detailActionModal').showModal();
-    try{const data=await api('/'+endpoint+'/'+id+'/translations');const rows=[...new Map((data.translations||[]).map(x=>[x.iso_639_1,x])).values()];
-     body.innerHTML=rows.length?'<p class="action-note">Languages with translated title or description information:</p><div class="action-language-list">'+rows.map(x=>'<span>'+esc(x.english_name||x.name||x.iso_639_1)+'</span>').join('')+'</div><p class="action-disclaimer">These are TMDB text translations, not verified subtitle tracks. MovieZone does not currently provide subtitle files.</p>':'<p class="action-note">No translated language information is listed. MovieZone does not currently provide subtitle tracks.</p>';
-    }catch(e){body.innerHTML='<p class="action-note">Language information could not be loaded. MovieZone does not currently provide subtitle tracks.</p>';}
-   }
-  };});
   $('#detailModal').showModal();
   loadLicensedPlayback(endpoint,id);
   const watchRegion='NG';
@@ -275,7 +252,7 @@ $('#movieGenre').onchange=e=>{const id=e.target.value;if(!id){sort($('#movieSort
 $('#heroWatchNow').onclick=()=>state.active&&details(state.active.id,'movie');
 $('#heroSave').onclick=()=>state.active&&save(state.active,'movie');
 
-$('#closeSettings').onclick=()=>$('#settingsModal').close();$('#closeDetail').onclick=()=>$('#detailModal').close();$('#closeDetailAction').onclick=()=>$('#detailActionModal').close();
+$('#closeSettings').onclick=()=>$('#settingsModal').close();$('#closeDetail').onclick=()=>$('#detailModal').close();
 renderSaved();renderHistory();initProviderFilters();load();
 const sharedTitle=new URLSearchParams(location.search).get('title');
 if(sharedTitle){const match=sharedTitle.match(/^(movie|tv):(\d+)$/);if(match)details(match[2],match[1]);}
